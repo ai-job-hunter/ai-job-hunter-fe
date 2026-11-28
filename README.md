@@ -2,9 +2,12 @@
 
 > AI 求职助手（V1 粘贴 + AI；V2 平台半自动本机导入/复制；真站代发待授权）
 
+**活规格（SDD）**：见 [`AGENTS.md`](./AGENTS.md)；宪法在 sibling 仓 `ai-job-hunter-be/specs/`（mission / tech-stack / roadmap）。
+
 ## [变更记录]
 | 日期 | 版本 | 变更摘要 | 负责人 |
 |---|---|---|-----|
+| 2026-11-28 | v1.12 | 指向 SDD：`AGENTS.md` + be `specs/` | orjrs |
 | 2026-11-27 | v1.11 | README 对齐 V2 A～C 已落地；平台页风险说明 | orjrs |
 | 2026-11-26 | v1.10 | e2e 覆盖导入会话；修复聊天框 placeholder | orjrs |
 | 2026-11-26 | v1.9 | 平台 AI 推荐确认：记入会话并复制 | orjrs |
@@ -210,20 +213,9 @@ V1 **没有** BOSS 浏览器自动化。`ai-job-hunter-agent` 仓库若存在，
 
 ## 文档
 
-详细文档请查看后端仓库 `docs/` 目录（规范文档集中在 be）：
-
-| 文档 | 说明 |
-|-----|------|
-| [01-PRD.md](docs/01-PRD.md) | 产品需求规格书 |
-| [02-TDS.md](docs/02-TDS.md) | 技术设计规格书 |
-| [03-DOMAIN-MODEL.md](docs/03-DOMAIN-MODEL.md) | 领域模型 |
-| [04-ER-DESIGN.md](docs/04-ER-DESIGN.md) | 数据库设计 |
-| [05-API-SPECIFICATION.md](docs/05-API-SPECIFICATION.md) | API 规范 |
-| [06-AGENT-SPECIFICATION.md](docs/06-AGENT-SPECIFICATION.md) | Agent 规范 |
-| [07-FRONTEND-SPECIFICATION.md](docs/07-FRONTEND-SPECIFICATION.md) | 前端规范 |
-| [08-DEVELOPMENT-PLAN.md](docs/08-DEVELOPMENT-PLAN.md) | 开发计划 |
-| [09-TEST-STRATEGY.md](docs/09-TEST-STRATEGY.md) | 测试策略 |
-| [11-SPRINT6-TEST-REPORT.md](docs/11-SPRINT6-TEST-REPORT.md) | V1 测试与发布报告（在 be 仓） |
+- **活规格**：sibling 仓 `ai-job-hunter-be/specs/`（见本仓 `AGENTS.md`）
+- **仍维护**：be `docs/09-TEST-STRATEGY.md`、`docs/10-DEPLOYMENT.md`
+- **归档参考**：be `docs/01`～`08`、`11`、`12`（非 SDD，不为新功能改）
 
 ## 开发指南
 
