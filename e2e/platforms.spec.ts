@@ -91,5 +91,24 @@ test.describe('平台连接（MOCK）', () => {
     await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
     await expect(page.getByText(/^已记入投递看板$/).first()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('link', { name: '查看投递看板' }).first()).toBeVisible()
+
+    await page.getByLabel('动作').selectOption('UPDATE_APP_STATUS')
+    const appOpt = page.locator('#status-app option').filter({ hasText: 'E2E导入岗' }).first()
+    const appVal = await appOpt.getAttribute('value')
+    expect(appVal).toBeTruthy()
+    await page.locator('#status-app').selectOption(appVal!)
+    await page.getByLabel('目标状态').selectOption('INTERVIEWING')
+    await page.getByLabel('备注（可选）').fill('e2e 推进面试')
+    await page.getByRole('button', { name: '创建待确认任务' }).click()
+    await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
+    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await expect(page.getByText(/已更新投递状态：INTERVIEWING/).first()).toBeVisible({
+      timeout: 15_000,
+    })
+
+    await page.goto('/applications')
+    await expect(page.getByRole('heading', { name: '投递看板' })).toBeVisible()
+    await expect(page.getByText('E2E导入岗').first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { name: '面试中' })).toBeVisible()
   })
 })

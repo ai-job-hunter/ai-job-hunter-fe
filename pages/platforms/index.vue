@@ -52,6 +52,7 @@
           <option value="DRAFT_GREET">复制打招呼话术</option>
           <option value="FILL_REPLY">复制回复话术</option>
           <option value="MARK_APPLIED">标记已投递（写入看板）</option>
+          <option value="UPDATE_APP_STATUS">推进投递状态</option>
           <option value="IMPORT_CHAT">导入会话（粘贴聊天）</option>
           <option value="SUGGEST_REPLY">AI 推荐回复并复制</option>
         </select>
@@ -117,6 +118,37 @@
           需要先有岗位和简历，才能标记投递。
         </p>
       </template>
+      <template v-else-if="action === 'UPDATE_APP_STATUS'">
+        <div class="row">
+          <label class="app-label" for="status-app">投递记录</label>
+          <select id="status-app" v-model="statusAppId" class="app-select" required>
+            <option value="">请选择</option>
+            <option v-for="a in applications" :key="a.id" :value="a.id">
+              {{ a.job?.title || '未知岗位' }}{{ a.job?.companyName ? ` · ${a.job.companyName}` : '' }}
+              （{{ statusLabel(a.status) }}）
+            </option>
+          </select>
+        </div>
+        <div class="row">
+          <label class="app-label" for="status-target">目标状态</label>
+          <select id="status-target" v-model="targetStatus" class="app-select" required>
+            <option value="">请选择</option>
+            <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </div>
+        <div class="row">
+          <label class="app-label" for="status-note">备注（可选）</label>
+          <input
+            id="status-note"
+            v-model="statusNote"
+            class="app-input"
+            placeholder="如：HR 约了周五一面"
+          />
+        </div>
+        <p v-if="!applications.length" class="app-meta">请先标记已投递，再推进状态。</p>
+      </template>
       <template v-else-if="action === 'IMPORT_CHAT'">
         <div class="row">
           <label class="app-label" for="chat-hr">HR 称呼（可选）</label>
@@ -164,6 +196,7 @@
           (action === 'SYNC_JOBS' && !jobJd.trim()) ||
           ((action === 'DRAFT_GREET' || action === 'FILL_REPLY') && !draftText.trim()) ||
           (action === 'MARK_APPLIED' && (!applyJobId || !applyResumeId)) ||
+          (action === 'UPDATE_APP_STATUS' && (!statusAppId || !targetStatus)) ||
           (action === 'IMPORT_CHAT' && !chatText.trim()) ||
           (action === 'SUGGEST_REPLY' && !suggestConvId)
         "
@@ -238,6 +271,11 @@ type Task = {
 type JobOpt = { id: string; title?: string; companyName?: string }
 type ResumeOpt = { id: string; name?: string; fileName?: string }
 type ConvOpt = { id: string; hrName?: string; job?: { title?: string } }
+type AppOpt = {
+  id: string
+  status?: string
+  job?: { title?: string; companyName?: string } | null
+}
 
 const { apiFetch } = useApi()
 const connections = ref<Conn[]>([])
@@ -245,6 +283,7 @@ const tasks = ref<Task[]>([])
 const jobs = ref<JobOpt[]>([])
 const resumes = ref<ResumeOpt[]>([])
 const conversations = ref<ConvOpt[]>([])
+const applications = ref<AppOpt[]>([])
 const selectedConn = ref('')
 const action = ref('SYNC_JOBS')
 const jobTitle = ref('')
@@ -254,6 +293,9 @@ const draftText = ref('')
 const applyJobId = ref('')
 const applyResumeId = ref('')
 const applyNote = ref('')
+const statusAppId = ref('')
+const targetStatus = ref('')
+const statusNote = ref('')
 const chatHrName = ref('')
 const chatJobId = ref('')
 const chatText = ref('')
@@ -262,25 +304,41 @@ const busy = ref('')
 const error = ref('')
 const ok = ref('')
 
+const statusOptions = [
+  { value: 'SUBMITTED', label: '已投递' },
+  { value: 'VIEWED', label: '已查看' },
+  { value: 'REPLIED', label: '有回复' },
+  { value: 'INTERVIEWING', label: '面试中' },
+  { value: 'OFFERED', label: 'Offer' },
+  { value: 'REJECTED', label: '已拒绝' },
+  { value: 'WITHDRAWN', label: '已撤回' },
+]
+
+const statusLabel = (status?: string) =>
+  statusOptions.find((o) => o.value === status)?.label || status || '未知'
+
 const load = async () => {
-  const [c, t, j, r, conv] = await Promise.all([
+  const [c, t, j, r, conv, apps] = await Promise.all([
     apiFetch<{ items?: Conn[] }>('/api/v1/platforms/connections'),
     apiFetch<{ items?: Task[] }>('/api/v1/platforms/tasks'),
     apiFetch<{ items?: JobOpt[] }>('/api/v1/jobs'),
     apiFetch<{ items?: ResumeOpt[] }>('/api/v1/resumes'),
     apiFetch<{ items?: ConvOpt[] }>('/api/v1/conversations'),
+    apiFetch<{ items?: AppOpt[] }>('/api/v1/applications'),
   ])
   connections.value = c?.items || []
   tasks.value = t?.items || []
   jobs.value = j?.items || []
   resumes.value = r?.items || []
   conversations.value = conv?.items || []
+  applications.value = apps?.items || []
   if (!selectedConn.value && connections.value[0]) {
     selectedConn.value = connections.value[0].id
   }
   if (!applyJobId.value && jobs.value[0]) applyJobId.value = jobs.value[0].id
   if (!applyResumeId.value && resumes.value[0]) applyResumeId.value = resumes.value[0].id
   if (!suggestConvId.value && conversations.value[0]) suggestConvId.value = conversations.value[0].id
+  if (!statusAppId.value && applications.value[0]) statusAppId.value = applications.value[0].id
 }
 
 onMounted(async () => {
@@ -334,6 +392,11 @@ const createTask = async () => {
       body.resumeId = applyResumeId.value
       if (applyNote.value.trim()) body.applyNote = applyNote.value.trim()
     }
+    if (action.value === 'UPDATE_APP_STATUS') {
+      body.applicationId = statusAppId.value
+      body.targetStatus = targetStatus.value
+      if (statusNote.value.trim()) body.applyNote = statusNote.value.trim()
+    }
     if (action.value === 'IMPORT_CHAT') {
       body.chatText = chatText.value.trim()
       if (chatHrName.value.trim()) body.hrName = chatHrName.value.trim()
@@ -351,6 +414,10 @@ const createTask = async () => {
     if (action.value === 'SYNC_JOBS') jobJd.value = ''
     if (action.value === 'DRAFT_GREET' || action.value === 'FILL_REPLY') draftText.value = ''
     if (action.value === 'MARK_APPLIED') applyNote.value = ''
+    if (action.value === 'UPDATE_APP_STATUS') {
+      targetStatus.value = ''
+      statusNote.value = ''
+    }
     if (action.value === 'IMPORT_CHAT') chatText.value = ''
     await load()
   } catch (e: any) {

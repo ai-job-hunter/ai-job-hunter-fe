@@ -78,10 +78,11 @@ services:
     labels:
       - "traefik.enable=false"
 
+# Compose V2：强制真实网络名，不用 external（与 Traefik / databases 共用）
 networks:
   proxy:
-    external: true
+    driver: bridge
     name: proxy
   db-net:
-    external: true
+    driver: bridge
     name: db-net
