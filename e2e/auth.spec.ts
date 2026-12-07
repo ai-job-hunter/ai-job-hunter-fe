@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 /**
  * AUTH E2E（Playwright）
- * 覆盖：注册后应自动登录进首页；失败时不应「登不上」。
+ * 覆盖：注册/登录后回官网首页；顶栏登录/退出图标。
  */
 test.describe('认证：注册 → 自动登录 / 手动登录', () => {
   const suffix = Date.now().toString(36)
@@ -10,7 +10,14 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
   const email = `${username}@example.com`
   const password = 'pass1234'
 
-  test('注册成功后自动登录进入首页（不应停在登录页）', async ({ page }) => {
+  test('未登录访问官网可见登录图标', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
+    await expect(page.getByRole('link', { name: '登录' })).toBeVisible()
+    await expect(page).toHaveURL(/\/$/)
+  })
+
+  test('注册成功后自动登录进入官网首页（不应停在登录页）', async ({ page }) => {
     await page.goto('/register')
     await expect(page.getByLabel('用户名')).toBeVisible()
 
@@ -20,9 +27,9 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
     await page.getByLabel('确认密码').fill(password)
     await page.getByRole('button', { name: '创建账号' }).click()
 
-    // 成功：进首页仪表盘；失败：不应无提示地回到登录且登不上
     await expect(page).toHaveURL(/\/$/, { timeout: 30_000 })
-    await expect(page.getByRole('heading', { name: '仪表盘' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '退出' })).toBeVisible()
     await expect(page.getByText(username)).toBeVisible()
 
     const token = await page.evaluate(() => localStorage.getItem('token'))
@@ -36,7 +43,8 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
     await page.getByRole('button', { name: '登录' }).click()
 
     await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
-    await expect(page.getByRole('heading', { name: '仪表盘' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '退出' })).toBeVisible()
   })
 
   test('已注册用户可用用户名登录', async ({ page }) => {
@@ -46,7 +54,7 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
     await page.getByRole('button', { name: '登录' }).click()
 
     await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
-    await expect(page.getByRole('heading', { name: '仪表盘' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
   })
 
   test('错误密码应提示失败且留在登录页', async ({ page }) => {

@@ -58,7 +58,7 @@ export const useAuth = () => {
       localStorage.removeItem('username')
       localStorage.removeItem('email')
     }
-    navigateTo('/login')
+    navigateTo('/')
   }
 
   const getToken = () => {

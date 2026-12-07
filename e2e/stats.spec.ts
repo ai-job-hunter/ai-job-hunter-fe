@@ -25,6 +25,8 @@ test.describe('统计与设置', () => {
     await page.getByRole('button', { name: '登录' }).click()
     await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
 
+    await page.goto('/dashboard')
+    await expect(page.getByRole('heading', { name: '仪表盘' })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('heading', { name: '今日' })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText('回复率')).toBeVisible()
 

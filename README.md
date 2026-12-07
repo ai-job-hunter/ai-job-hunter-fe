@@ -7,6 +7,7 @@
 ## [变更记录]
 | 日期 | 版本 | 变更摘要 | 负责人 |
 |---|---|---|-----|
+| 2026-12-07 | v1.14 | `/` 公开官网；仪表盘迁 `/dashboard`；顶栏登录/退出图标 | orjrs |
 | 2026-11-28 | v1.13 | 平台页：推进投递状态（UPDATE_APP_STATUS） | orjrs |
 | 2026-11-28 | v1.12 | 指向 SDD：`AGENTS.md` + be `specs/` | orjrs |
 | 2026-11-27 | v1.11 | README 对齐 V2 A～C 已落地；平台页风险说明 | orjrs |
@@ -21,6 +22,12 @@
 | 2026-11-26 | v1.2 | 投递看板支持时间线备注 | orjrs |
 | 2026-11-26 | v1.1 | 升级 Nuxt 3 → 4.7；CI Node 22；`package.json` 声明 `type: module` | orjrs |
 | 2026-11-23 | v1.0 | V1 说明书与范围说明 | orjrs |
+
+## [变更] 官网首页与顶栏登录/退出（2026-12-07）
+
+- **变更原因**：进来应先见官网，而不是直接掉进仪表盘；右上角用图标登录/退出。
+- **包含代码**：`pages/index.vue`、`pages/dashboard.vue`、`layouts/default.vue`、`useAuth`、`e2e/auth.spec.ts`。
+- **约定**：登录/注册成功回 `/`；退出回 `/`；业务导航仅登录后、非首页显示。
 
 ## [变更] Nuxt 4 升级（2026-11-26）
 
@@ -145,7 +152,8 @@ NUXT_DEV_PROXY_TARGET=http://127.0.0.1:8088 npm run dev -- --port 3010
 
 | 路径 | 功能 |
 |------|------|
-| `/` | 仪表盘（简历 / 岗位 / 沟通 / 投递） |
+| `/` | 公开官网首页（品牌 + 开始使用 / 进入工作台；右上角登录/退出图标） |
+| `/dashboard` | 登录后仪表盘（简历 / 岗位 / 沟通 / 投递入口） |
 | `/resumes` | 简历上传 / 列表 / 删除（txt / PDF / Word 可抽文本） |
 | `/resumes/:id` | 简历详情（解析 + AI 分析/优化建议） |
 | `/jobs` | 粘贴 JD、关键词搜索与建议、列表 |
@@ -158,7 +166,7 @@ NUXT_DEV_PROXY_TARGET=http://127.0.0.1:8088 npm run dev -- --port 3010
 | `/platforms` | V2：MOCK + 粘贴导入 + 话术复制 + 标记投递 + **推进投递状态**（不建 agent 仓、不爬站） |
 | `/profile` | 手机号、求职关键词、意向城市、**修改密码** |
 
-登录/注册页采用 **黛青水墨** 视觉 + **lonely √3** 品牌标（见 `public/logo.svg`）。登录后仪表盘 / 简历上传 / 资料页使用同一套 `--ink-*` 纸面风格（拖拽上传区、统一面板与列表），样式类在 `assets/css/main.css` 的 `.app-*`。
+登录/注册页与官网首页采用 **黛青水墨** 视觉 + **lonely √3** 品牌标（见 `public/logo.svg`）。顶栏右上角为登录/退出图标；工作台（`/dashboard` 等）使用同一套 `--ink-*` 纸面风格，样式类在 `assets/css/main.css` 的 `.app-*` / `.site-*`。
 
 API 返回 **401/403**（token 失效）时会自动清空本地登录态并跳转登录页；请重新登录即可。
 
@@ -177,7 +185,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3010 npm run test:e2e
 - `e2e/jobs.spec.ts`：登录 → 粘贴 JD → 关键词搜索/清空 → 列表/详情（前后端打通）
 - `e2e/resume-ai.spec.ts`：上传 txt → AI 分析
 - `e2e/conversations.spec.ts`：创建对话 → 详情 → 投递看板
-- `e2e/stats.spec.ts`：仪表盘今日 → 统计页 → 设置模板/黑名单
+- `e2e/stats.spec.ts`：登录 → `/dashboard` 今日 → 统计页 → 设置模板/黑名单
 - `e2e/profile.spec.ts`：资料保存 + 改密码错误旧密提示
 - `e2e/platforms.spec.ts`：MOCK → 导入 JD / 草稿复制 / 导入会话 / 标记投递
 
