@@ -36,7 +36,7 @@ AI Job Hunter 帮你把求职材料管起来，并用 AI 分析简历、拆解 J
 **已可用：**
 
 - 📄 **简历**：上传 txt / PDF / Word，抽文本后 AI 分析与优化建议
-- 💼 **岗位**：粘贴 JD → 分析、匹配度、打招呼话术（可优先用默认模板）
+- 💼 **岗位**：粘贴 JD → 关键词搜索（已入库）+ 资料/岗位建议 → 分析、匹配度、打招呼话术（可优先用默认模板）
 - 💬 **沟通**：手动建对话、粘贴消息 → AI 推荐回复
 - 📤 **投递**：标记已投递 + 看板改状态
 - 📊 **统计**：今日/趋势/漏斗 + 周报
@@ -148,7 +148,7 @@ NUXT_DEV_PROXY_TARGET=http://127.0.0.1:8088 npm run dev -- --port 3010
 | `/` | 仪表盘（简历 / 岗位 / 沟通 / 投递） |
 | `/resumes` | 简历上传 / 列表 / 删除（txt / PDF / Word 可抽文本） |
 | `/resumes/:id` | 简历详情（解析 + AI 分析/优化建议） |
-| `/jobs` | 粘贴 JD 创建岗位 / 列表 |
+| `/jobs` | 粘贴 JD、关键词搜索与建议、列表 |
 | `/jobs/:id` | 岗位详情：AI 分析、匹配、打招呼、标记投递 |
 | `/conversations` | 手动创建与 HR 的对话 |
 | `/conversations/:id` | 消息录入 + AI 推荐回复 |
@@ -174,7 +174,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3010 npm run test:e2e
 
 用例：
 - `e2e/auth.spec.ts`：注册后自动进首页、邮箱/用户名登录、错误密码
-- `e2e/jobs.spec.ts`：登录 → 粘贴 JD → 列表/详情（前后端打通）
+- `e2e/jobs.spec.ts`：登录 → 粘贴 JD → 关键词搜索/清空 → 列表/详情（前后端打通）
 - `e2e/resume-ai.spec.ts`：上传 txt → AI 分析
 - `e2e/conversations.spec.ts`：创建对话 → 详情 → 投递看板
 - `e2e/stats.spec.ts`：仪表盘今日 → 统计页 → 设置模板/黑名单

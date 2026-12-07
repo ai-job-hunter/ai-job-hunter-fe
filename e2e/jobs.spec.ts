@@ -46,6 +46,17 @@ test.describe('岗位：粘贴 JD → 分析/匹配', () => {
     await page.getByRole('button', { name: '保存岗位' }).click()
 
     await expect(page.getByRole('link', { name: jobTitle })).toBeVisible({ timeout: 30_000 })
+
+    await page.getByLabel('搜索岗位').fill(jobTitle)
+    await page.getByRole('button', { name: '搜索' }).click()
+    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible()
+
+    await page.getByLabel('搜索岗位').fill(`no-match-${suffix}`)
+    await page.getByRole('button', { name: '搜索' }).click()
+    await expect(page.getByText('没有匹配的岗位')).toBeVisible()
+    await page.getByRole('button', { name: '清空' }).click()
+    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible()
+
     await page.getByRole('link', { name: jobTitle }).click()
     await expect(page.getByRole('heading', { name: jobTitle })).toBeVisible()
     await expect(page.getByRole('button', { name: 'AI 分析 JD' })).toBeVisible()

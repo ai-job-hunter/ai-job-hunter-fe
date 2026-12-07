@@ -55,7 +55,48 @@
 
     <section class="app-panel">
       <h2 class="app-panel-title">已保存</h2>
-      <p v-if="items.length === 0" class="app-page-desc" style="margin: 0">还没有岗位，粘贴一份 JD 开始吧。</p>
+      <form class="app-form-stack" style="margin-bottom: 1rem" @submit.prevent="search">
+        <div>
+          <label class="app-label" for="job-keyword">搜索岗位</label>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+            <input
+              id="job-keyword"
+              v-model="keyword"
+              class="app-input"
+              style="flex: 1; min-width: 12rem"
+              placeholder="标题 / 公司 / 城市 / JD / 技能"
+            />
+            <button class="app-btn" type="submit" :disabled="searching">
+              {{ searching ? '搜索中…' : '搜索' }}
+            </button>
+            <button
+              v-if="keyword.trim()"
+              type="button"
+              class="app-link-danger"
+              style="align-self: center"
+              @click="clearSearch"
+            >
+              清空
+            </button>
+          </div>
+        </div>
+        <div v-if="suggestions.length" style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+          <span class="app-meta" style="width: 100%; margin: 0">建议搜索（来自你的资料与岗位）</span>
+          <button
+            v-for="chip in suggestions"
+            :key="chip"
+            type="button"
+            class="app-badge"
+            style="cursor: pointer; border: none; font: inherit"
+            @click="applySuggestion(chip)"
+          >
+            {{ chip }}
+          </button>
+        </div>
+      </form>
+      <p v-if="items.length === 0" class="app-page-desc" style="margin: 0">
+        {{ keyword.trim() ? '没有匹配的岗位，换个词试试。' : '还没有岗位，粘贴一份 JD 开始吧。' }}
+      </p>
       <ul v-else class="app-list">
         <li v-for="item in items" :key="item.id" class="app-list-item">
           <div>
@@ -92,7 +133,10 @@ type JobItem = {
 
 const { apiFetch } = useApi()
 const items = ref<JobItem[]>([])
+const suggestions = ref<string[]>([])
+const keyword = ref('')
 const loading = ref(false)
+const searching = ref(false)
 const error = ref('')
 const form = reactive({
   title: '',
@@ -120,9 +164,40 @@ const sourceLabel = (s?: string) =>
     PLATFORM: '平台同步',
   } as Record<string, string>)[s || ''] || s || '手动粘贴'
 
-const load = async () => {
-  const data = await apiFetch<{ items?: JobItem[] }>('/api/v1/jobs')
+const load = async (kw?: string) => {
+  const q = (kw ?? keyword.value).trim()
+  const path = q
+    ? `/api/v1/jobs?keyword=${encodeURIComponent(q)}`
+    : '/api/v1/jobs'
+  const data = await apiFetch<{ items?: JobItem[] }>(path)
   items.value = data?.items || []
+}
+
+const loadSuggestions = async () => {
+  const data = await apiFetch<{ items?: string[] }>('/api/v1/jobs/search-suggestions')
+  suggestions.value = data?.items || []
+}
+
+const search = async () => {
+  searching.value = true
+  error.value = ''
+  try {
+    await load()
+  } catch (e: any) {
+    error.value = e.message || '搜索失败'
+  } finally {
+    searching.value = false
+  }
+}
+
+const clearSearch = async () => {
+  keyword.value = ''
+  await search()
+}
+
+const applySuggestion = async (chip: string) => {
+  keyword.value = chip
+  await search()
 }
 
 const create = async () => {
@@ -147,7 +222,7 @@ const create = async () => {
     form.salaryText = ''
     form.sourceUrl = ''
     form.rawDescription = ''
-    await load()
+    await Promise.all([load(), loadSuggestions()])
   } catch (e: any) {
     error.value = e.message || '创建失败'
   } finally {
@@ -159,7 +234,7 @@ const remove = async (id: string) => {
   if (!confirm('确定删除这个岗位？')) return
   try {
     await apiFetch(`/api/v1/jobs/${id}`, { method: 'DELETE' })
-    await load()
+    await Promise.all([load(), loadSuggestions()])
   } catch (e: any) {
     error.value = e.message || '删除失败'
   }
@@ -167,7 +242,7 @@ const remove = async (id: string) => {
 
 onMounted(async () => {
   try {
-    await load()
+    await Promise.all([load(), loadSuggestions()])
   } catch (e: any) {
     error.value = e.message || '加载失败'
   }
