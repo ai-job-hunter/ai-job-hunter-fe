@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * V2：MOCK 连接 → 导入 JD / 草稿复制 / 导入会话
+ * V2：BOSS 本机半自动连接 → 导入 JD / 草稿复制 / 导入会话
  */
-test.describe('平台连接（MOCK）', () => {
+test.describe('平台连接（本机半自动）', () => {
   const suffix = Date.now().toString(36)
   const username = `plat_e2e_${suffix}`
   const email = `${username}@example.com`
@@ -21,7 +21,7 @@ test.describe('平台连接（MOCK）', () => {
     await page.close()
   })
 
-  test('可走通 MOCK 半自动确认流', async ({ page }) => {
+  test('可走通 BOSS 半自动确认流', async ({ page }) => {
     await page.goto('/login')
     await page.getByLabel('用户名或邮箱').fill(email)
     await page.getByLabel('密码').fill(password)
@@ -30,15 +30,16 @@ test.describe('平台连接（MOCK）', () => {
 
     await page.goto('/platforms')
     await expect(page.getByRole('heading', { name: '平台连接' })).toBeVisible()
-    await page.getByRole('button', { name: '创建 MOCK 连接' }).click()
-    await expect(page.getByText('MOCK 连接已就绪')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText('CONNECTED').first()).toBeVisible()
+    await page.getByLabel('招聘平台').selectOption('BOSS')
+    await page.getByRole('button', { name: '连接 BOSS直聘' }).click()
+    await expect(page.getByText('BOSS直聘 工作区已就绪')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('已连接').first()).toBeVisible()
 
     await page.getByLabel('岗位名（可选）').fill('E2E导入岗')
     await page.getByLabel('JD 原文').fill('负责 Vue / Java 开发，熟悉 Nuxt。')
     await page.getByRole('button', { name: '创建待确认任务' }).click()
     await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await page.getByRole('button', { name: '确认执行' }).first().click()
     await expect(page.getByText('DONE').first()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText(/^已导入岗位：/).first()).toBeVisible({ timeout: 10_000 })
 
@@ -47,7 +48,7 @@ test.describe('平台连接（MOCK）', () => {
     await page.getByRole('button', { name: '创建待确认任务' }).click()
     await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await page.getByRole('button', { name: '确认执行' }).first().click()
     await expect(page.getByText(/已复制到剪贴板|任务已完成/)).toBeVisible({ timeout: 15_000 })
 
     await page.getByLabel('动作').selectOption('IMPORT_CHAT')
@@ -55,7 +56,7 @@ test.describe('平台连接（MOCK）', () => {
     await page.getByLabel('聊天原文').fill('HR: 方便聊聊吗？\n我: 方便，请问技术栈？')
     await page.getByRole('button', { name: '创建待确认任务' }).click()
     await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await page.getByRole('button', { name: '确认执行' }).first().click()
     await expect(page.getByText(/已导入会话/)).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('link', { name: '查看已导入会话' }).first()).toBeVisible()
 
@@ -88,7 +89,7 @@ test.describe('平台连接（MOCK）', () => {
     await page.getByLabel('备注（可选）').fill('e2e 标记')
     await page.getByRole('button', { name: '创建待确认任务' }).click()
     await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await page.getByRole('button', { name: '确认执行' }).first().click()
     await expect(page.getByText(/^已记入投递看板$/).first()).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('link', { name: '查看投递看板' }).first()).toBeVisible()
 
@@ -101,7 +102,7 @@ test.describe('平台连接（MOCK）', () => {
     await page.getByLabel('备注（可选）').fill('e2e 推进面试')
     await page.getByRole('button', { name: '创建待确认任务' }).click()
     await expect(page.getByText('NEED_CONFIRM').first()).toBeVisible({ timeout: 15_000 })
-    await page.getByRole('button', { name: '确认执行（mock）' }).first().click()
+    await page.getByRole('button', { name: '确认执行' }).first().click()
     await expect(page.getByText(/已更新投递状态：INTERVIEWING/).first()).toBeVisible({
       timeout: 15_000,
     })

@@ -2,12 +2,12 @@
   <div>
     <h1 class="app-page-title">平台连接</h1>
     <p class="app-page-desc">
-      本机半自动：粘贴 JD / 聊天、复制话术、标记投递。不建独立爬虫仓，也不会替你登录招聘站。
+      选择 BOSS / 猎聘工作区后，粘贴 JD、聊天与话术，确认后再写入本系统。不会代登招聘站，也不保存密码或 Cookie。
     </p>
 
     <div class="app-alert app-alert-ok risk" role="note">
-      <strong>使用边界：</strong>
-      当前仅 MOCK + 你自己粘贴的内容。不会保存招聘站密码/Cookie，不会自动群发。真平台接入需官方授权后再开。
+      <strong>说明：</strong>
+      这里是本机半自动工作区。岗位与聊天内容由你从 App 复制粘贴；话术确认后复制回 App 发送。
     </div>
 
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
@@ -15,23 +15,29 @@
 
     <section class="app-panel block">
       <h2 class="sec-title">连接</h2>
-      <p class="app-meta">当前仅开放 MOCK（BOSS/猎聘等真实平台待授权）。</p>
+      <div class="row platform-pick">
+        <label class="app-label" for="platform-select">招聘平台</label>
+        <select id="platform-select" v-model="newPlatform" class="app-select">
+          <option v-for="p in platformOptions" :key="p.value" :value="p.value">
+            {{ p.label }}
+          </option>
+        </select>
+      </div>
       <button
         type="button"
         class="app-btn"
         :disabled="busy === 'conn'"
-        @click="createMockConnection"
+        @click="createConnection"
       >
-        {{ busy === 'conn' ? '连接中…' : '创建 MOCK 连接' }}
+        {{ busy === 'conn' ? '连接中…' : `连接 ${platformLabel(newPlatform)}` }}
       </button>
       <ul v-if="connections.length" class="list">
         <li v-for="c in connections" :key="c.id" class="list-item">
-          <strong>{{ c.platform }}</strong>
-          <span class="app-badge">{{ c.status }}</span>
-          <span class="app-meta">{{ c.id }}</span>
+          <strong>{{ platformLabel(c.platform) }}</strong>
+          <span class="app-badge">{{ statusConnLabel(c.status) }}</span>
         </li>
       </ul>
-      <p v-else class="app-meta">还没有连接</p>
+      <p v-else class="app-meta">还没有连接，先选一个平台创建工作区</p>
     </section>
 
     <section class="app-panel block">
@@ -41,7 +47,7 @@
         <select id="conn-select" v-model="selectedConn" class="app-select" :disabled="!connections.length">
           <option value="">请选择</option>
           <option v-for="c in connections" :key="c.id" :value="c.id">
-            {{ c.platform }} · {{ c.status }}
+            {{ platformLabel(c.platform) }} · {{ statusConnLabel(c.status) }}
           </option>
         </select>
       </div>
@@ -242,7 +248,7 @@
             :disabled="busy === t.id"
             @click="confirmTask(t.id)"
           >
-            {{ busy === t.id ? '确认中…' : '确认执行（mock）' }}
+            {{ busy === t.id ? '确认中…' : '确认执行' }}
           </button>
         </li>
       </ul>
@@ -285,7 +291,24 @@ const resumes = ref<ResumeOpt[]>([])
 const conversations = ref<ConvOpt[]>([])
 const applications = ref<AppOpt[]>([])
 const selectedConn = ref('')
+const newPlatform = ref('BOSS')
 const action = ref('SYNC_JOBS')
+
+const platformOptions = [
+  { value: 'BOSS', label: 'BOSS直聘' },
+  { value: 'LIEPIN', label: '猎聘' },
+]
+
+const platformLabel = (code?: string) => {
+  const c = (code || '').toUpperCase()
+  return platformOptions.find((p) => p.value === c)?.label || code || '未知平台'
+}
+
+const statusConnLabel = (status?: string) => {
+  if (status === 'CONNECTED') return '已连接'
+  if (status === 'DISCONNECTED') return '已断开'
+  return status || '未知'
+}
 const jobTitle = ref('')
 const jobCompany = ref('')
 const jobJd = ref('')
@@ -349,16 +372,16 @@ onMounted(async () => {
   }
 })
 
-const createMockConnection = async () => {
+const createConnection = async () => {
   busy.value = 'conn'
   error.value = ''
   ok.value = ''
   try {
     const data = await apiFetch<Conn>('/api/v1/platforms/connections', {
       method: 'POST',
-      body: { platform: 'MOCK' },
+      body: { platform: newPlatform.value },
     })
-    ok.value = 'MOCK 连接已就绪'
+    ok.value = `${platformLabel(newPlatform.value)} 工作区已就绪`
     await load()
     if (data?.id) selectedConn.value = data.id
   } catch (e: any) {
@@ -457,14 +480,17 @@ const confirmTask = async (id: string) => {
 
 <style scoped>
 .risk {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 .block {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+}
+.platform-pick {
+  margin-bottom: 0.5rem;
 }
 .sec-title {
-  margin: 0 0 0.35rem;
-  font-size: 1rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-dai);
 }

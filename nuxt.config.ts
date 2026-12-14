@@ -38,6 +38,11 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'static',
+    // Nuxt 4.7.0：`/` 与 `/index.html` 并发写同一文件会把碎片拼进页面（底部露出 g={public:...}）
+    // 4.7.1 已修；ignore 作双保险，避免再生成重复的 /index.html 路由
+    prerender: {
+      ignore: [/^\/index\.html$/],
+    },
   },
 
   // 本地 npm run dev：/api → 本机 Spring Boot（与生产 Nginx 同源思路一致）

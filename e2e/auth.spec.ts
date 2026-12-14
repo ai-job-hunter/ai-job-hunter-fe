@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 /**
  * AUTH E2E（Playwright）
- * 覆盖：注册/登录后回官网首页；顶栏登录/退出图标。
+ * 覆盖：注册/登录后回官网首页；顶栏登录图标 / 账户菜单。
  */
 test.describe('认证：注册 → 自动登录 / 手动登录', () => {
   const suffix = Date.now().toString(36)
@@ -29,7 +29,7 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
 
     await expect(page).toHaveURL(/\/$/, { timeout: 30_000 })
     await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '退出' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '账户菜单' })).toBeVisible()
     await expect(page.getByText(username)).toBeVisible()
 
     const token = await page.evaluate(() => localStorage.getItem('token'))
@@ -44,7 +44,7 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
 
     await expect(page).toHaveURL(/\/$/, { timeout: 20_000 })
     await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '退出' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '账户菜单' })).toBeVisible()
   })
 
   test('已注册用户可用用户名登录', async ({ page }) => {

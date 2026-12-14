@@ -41,8 +41,8 @@
       </NuxtLink>
       <NuxtLink to="/platforms" class="app-tile">
         <h3>平台导入</h3>
-        <p class="num">MOCK</p>
-        <p class="hint">粘贴 JD 半自动入库 →</p>
+        <p class="num">{{ platformCount ?? '—' }}</p>
+        <p class="hint">BOSS / 猎聘本机导入 →</p>
       </NuxtLink>
       <NuxtLink to="/conversations" class="app-tile">
         <h3>沟通</h3>
@@ -78,6 +78,7 @@ const convCount = ref<number | null>(null)
 const appCount = ref<number | null>(null)
 const funnelOffers = ref<number | null>(null)
 const blCount = ref<number | null>(null)
+const platformCount = ref<number | null>(null)
 const today = ref<{
   jobsDiscovered?: number
   greetingsSent?: number
@@ -127,6 +128,12 @@ onMounted(async () => {
   } catch {
     blCount.value = null
   }
+  try {
+    const plats = await apiFetch<{ items?: unknown[] }>('/api/v1/platforms/connections')
+    platformCount.value = plats?.items?.length ?? 0
+  } catch {
+    platformCount.value = null
+  }
 })
 </script>
 
@@ -139,13 +146,13 @@ onMounted(async () => {
 }
 .dash-num {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--ink-dai);
 }
 .dash-label {
-  margin: 0.2rem 0 0;
-  font-size: 0.8rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
   color: var(--ink-muted, #6b6560);
 }
 @media (max-width: 640px) {

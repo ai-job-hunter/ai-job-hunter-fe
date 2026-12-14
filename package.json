@@ -12,7 +12,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "vue": "^3.5.0"
   },
   "devDependencies": {

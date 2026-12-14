@@ -282,8 +282,98 @@
     font-size: 0.85rem;
   }
 
+  .app-user-menu {
+    position: relative;
+  }
+
+  .app-user-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 12rem;
+    padding: 0.2rem 0.55rem 0.2rem 0.2rem;
+    border-radius: 999px;
+    border: 1px solid rgba(36, 58, 66, 0.12);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink-dai);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .app-user-trigger:hover,
+  .app-user-trigger[aria-expanded='true'] {
+    background: rgba(90, 138, 130, 0.14);
+    border-color: rgba(90, 138, 130, 0.35);
+    color: var(--ink-night);
+  }
+
+  .app-user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink-accent) 28%, white);
+    color: var(--ink-dai);
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
   .app-user-name {
-    color: var(--ink-mist);
+    color: inherit;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-user-caret {
+    flex-shrink: 0;
+    opacity: 0.65;
+    transition: transform 0.15s;
+  }
+
+  .app-user-caret.open {
+    transform: rotate(180deg);
+  }
+
+  .app-user-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.45rem);
+    min-width: 10.5rem;
+    padding: 0.35rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(36, 58, 66, 0.1);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 28px rgba(18, 40, 48, 0.12);
+    z-index: 30;
+  }
+
+  .app-user-dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--ink-dai);
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.55rem;
+    transition: background 0.12s;
+  }
+
+  .app-user-dropdown-item:hover {
+    background: rgba(90, 138, 130, 0.12);
+  }
+
+  .app-user-dropdown-item.danger {
+    color: var(--ink-danger);
   }
 
   .app-icon-btn {
@@ -326,7 +416,7 @@
     width: 100%;
     max-width: 56rem;
     margin: 0 auto;
-    padding: 1.75rem 1.25rem 3rem;
+    padding: 1.15rem 1.15rem 2.25rem;
   }
 
   .app-main-home {
@@ -436,42 +526,43 @@
 
   .app-page-title {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    font-size: 1.25rem; /* medium */
     font-weight: 600;
     color: var(--ink-dai);
     letter-spacing: -0.02em;
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.25rem;
   }
 
   .app-page-desc {
-    margin: 0 0 1.5rem;
-    font-size: 0.9rem;
+    margin: 0 0 1rem;
+    font-size: 0.8125rem; /* small */
+    line-height: 1.45;
     color: var(--ink-mist);
   }
 
   .app-panel {
     background: rgba(255, 255, 255, 0.72);
     border: 1px solid rgba(36, 58, 66, 0.08);
-    border-radius: 1.1rem;
-    padding: 1.35rem 1.25rem;
-    box-shadow: 0 10px 40px rgba(18, 28, 36, 0.04);
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 6px 24px rgba(18, 28, 36, 0.04);
   }
 
   .app-panel + .app-panel {
-    margin-top: 1.25rem;
+    margin-top: 0.85rem;
   }
 
   .app-panel-title {
-    margin: 0 0 1rem;
-    font-size: 0.95rem;
+    margin: 0 0 0.65rem;
+    font-size: 0.875rem; /* medium */
     font-weight: 600;
     color: var(--ink-dai);
   }
 
   .app-label {
     display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.78rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem; /* small */
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--ink-mist);
@@ -480,12 +571,12 @@
   .app-input,
   .app-select {
     width: 100%;
-    padding: 0.65rem 0.85rem;
-    border-radius: 0.65rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.5rem;
     border: 1px solid rgba(36, 58, 66, 0.12);
     background: rgba(255, 255, 255, 0.9);
     color: var(--ink-night);
-    font-size: 0.92rem;
+    font-size: 0.875rem; /* medium */
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
@@ -493,7 +584,7 @@
   .app-input:focus,
   .app-select:focus {
     border-color: rgba(90, 138, 130, 0.7);
-    box-shadow: 0 0 0 3px rgba(90, 138, 130, 0.15);
+    box-shadow: 0 0 0 2px rgba(90, 138, 130, 0.15);
   }
 
   .app-input:disabled {
@@ -505,15 +596,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    padding: 0.7rem 1.15rem;
+    gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
     border: none;
-    border-radius: 0.7rem;
+    border-radius: 0.5rem;
     background: linear-gradient(135deg, var(--ink-accent), var(--ink-far));
     color: var(--ink-moon);
-    font-size: 0.9rem;
+    font-size: 0.8125rem; /* small-medium */
     font-weight: 600;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     cursor: pointer;
     transition: transform 0.15s, filter 0.2s, opacity 0.2s;
   }
@@ -540,9 +631,9 @@
   }
 
   .app-alert {
-    padding: 0.7rem 0.85rem;
-    border-radius: 0.65rem;
-    font-size: 0.85rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem; /* small */
   }
 
   .app-alert-error {
@@ -672,7 +763,7 @@
   .app-tile-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.65rem;
   }
 
   @media (min-width: 768px) {
@@ -685,8 +776,8 @@
     display: block;
     text-decoration: none;
     color: inherit;
-    padding: 1.35rem 1.2rem;
-    border-radius: 1.1rem;
+    padding: 0.85rem 0.9rem;
+    border-radius: 0.75rem;
     background: rgba(255, 255, 255, 0.72);
     border: 1px solid rgba(36, 58, 66, 0.08);
     transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -710,17 +801,17 @@
   }
 
   .app-tile .num {
-    margin: 0.65rem 0 0;
+    margin: 0.4rem 0 0;
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: 1.35rem; /* medium display */
     font-weight: 600;
     color: var(--ink-dai);
     line-height: 1;
   }
 
   .app-tile .hint {
-    margin: 0.55rem 0 0;
-    font-size: 0.75rem;
+    margin: 0.35rem 0 0;
+    font-size: 0.75rem; /* small */
     color: var(--ink-mist);
   }
 
