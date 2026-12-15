@@ -33,13 +33,16 @@ test.describe('岗位：粘贴 JD → 分析/匹配', () => {
     await page.goto('/jobs')
     await expect(page.getByRole('heading', { name: '我的岗位' })).toBeVisible()
 
+    await page.getByRole('button', { name: '粘贴 JD' }).click()
+    await expect(page.getByRole('dialog', { name: '粘贴 JD' })).toBeVisible()
+
     await page.getByLabel('岗位名称').fill(jobTitle)
     await page.getByLabel('公司').fill('E2E科技')
     await page.getByLabel('JD 原文').fill(
       '岗位职责：负责 Java 后端开发。\n任职要求：熟悉 Spring Boot、MySQL、Redis。',
     )
-    // 创建后立即分析可能较慢，取消勾选加快页面断言；详情页再点分析
-    const analyze = page.getByLabel('创建后立即 AI 分析')
+    // 保存后分析可能较慢，取消勾选加快页面断言；详情页再点分析
+    const analyze = page.getByLabel('保存后分析')
     if (await analyze.isChecked()) {
       await analyze.uncheck()
     }
@@ -59,7 +62,8 @@ test.describe('岗位：粘贴 JD → 分析/匹配', () => {
 
     await page.getByRole('link', { name: jobTitle }).click()
     await expect(page.getByRole('heading', { name: jobTitle })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'AI 分析 JD' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '生成打招呼' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'JD 原文' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '分析', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '打招呼', exact: true })).toBeVisible()
   })
 })

@@ -18,68 +18,165 @@
         </p>
       </header>
 
-      <section class="app-panel">
-        <h2 class="app-panel-title">操作</h2>
-        <div class="flex flex-wrap gap-3 items-end">
-          <button class="app-btn" type="button" :disabled="busy" @click="doAnalyze">
-            {{ busy === 'analyze' ? '分析中…' : 'AI 分析 JD' }}
+      <section class="app-panel app-panel-tight">
+        <div class="app-toolbar">
+          <button class="app-btn" type="button" :disabled="!!busy" @click="doAnalyze">
+            {{ busy === 'analyze' ? '分析中…' : '分析' }}
           </button>
-          <div class="flex flex-wrap gap-2 items-center">
-            <div class="app-field" style="min-width: 16rem; flex: 1 1 16rem">
-              <label class="app-label" for="resume-pick">匹配简历</label>
-              <select id="resume-pick" v-model="resumeId" class="app-select">
-                <option value="">选择简历</option>
-                <option v-for="r in resumes" :key="r.id" :value="r.id">{{ r.name }}</option>
-              </select>
-            </div>
-            <button class="app-btn app-btn-ghost" type="button" :disabled="busy || !resumeId" @click="doMatch">
-              {{ busy === 'match' ? '匹配中…' : '计算匹配度' }}
+          <div class="app-field" style="flex: 1 1 12rem">
+            <label class="app-label" for="resume-pick">匹配简历</label>
+            <select id="resume-pick" v-model="resumeId" class="app-select">
+              <option value="">选择简历</option>
+              <option v-for="r in resumes" :key="r.id" :value="r.id">{{ r.name }}</option>
+            </select>
+          </div>
+          <div class="app-toolbar-actions">
+            <button
+              class="app-btn app-btn-ghost"
+              type="button"
+              :disabled="!!busy || !resumeId"
+              @click="doMatch"
+            >
+              {{ busy === 'match' ? '匹配中…' : '匹配' }}
             </button>
-            <button class="app-btn app-btn-ghost" type="button" :disabled="busy" @click="doGreet">
-              {{ busy === 'greet' ? '生成中…' : '生成打招呼' }}
+            <button class="app-btn app-btn-ghost" type="button" :disabled="!!busy" @click="doGreet">
+              {{ busy === 'greet' ? '生成中…' : '打招呼' }}
             </button>
-            <button class="app-btn" type="button" :disabled="busy || !resumeId" @click="doApply">
-              {{ busy === 'apply' ? '投递中…' : '标记已投递' }}
+            <button
+              class="app-btn"
+              type="button"
+              :disabled="!!busy || !resumeId"
+              @click="doApply"
+            >
+              {{ busy === 'apply' ? '投递中…' : '已投递' }}
             </button>
+            <span v-if="okMsg" class="app-inline-ok" role="status">{{ okMsg }}</span>
           </div>
         </div>
-        <div v-if="okMsg" class="app-alert app-alert-ok mt-4">{{ okMsg }}</div>
       </section>
 
-      <section v-if="matchResult" class="app-panel">
-        <h2 class="app-panel-title">匹配结果</h2>
-        <p class="text-[color:var(--ink-dai)] text-sm m-0">
-          总分 <strong>{{ matchResult.overallScore }}</strong>
-          · 建议 {{ matchResult.recommendation || '-' }}
-        </p>
-        <p v-if="matchResult.reason" class="app-meta">{{ matchResult.reason }}</p>
-      </section>
-
-      <section v-if="job.greetingText" class="app-panel">
-        <h2 class="app-panel-title">打招呼话术</h2>
-        <p class="text-sm leading-relaxed text-[color:var(--ink-dai)] whitespace-pre-wrap m-0">
-          {{ job.greetingText }}
-        </p>
-        <button class="app-btn app-btn-ghost mt-3" type="button" @click="copyGreet">复制</button>
-      </section>
-
-      <section class="app-panel">
-        <h2 class="app-panel-title">AI 分析</h2>
-        <div v-if="skills.length" class="mb-3 flex flex-wrap gap-2">
-          <span v-for="s in skills" :key="s" class="app-badge">{{ s }}</span>
+      <section class="app-compare" aria-label="JD 原文与 AI 结果对照">
+        <div class="app-compare-pane">
+          <div class="app-compare-head">
+            <h2 class="app-compare-title">JD 原文</h2>
+            <a
+              v-if="job.sourceUrl"
+              :href="job.sourceUrl"
+              target="_blank"
+              rel="noopener"
+              class="app-meta"
+              style="color: var(--ink-accent); text-decoration: none"
+            >
+              原链接
+            </a>
+          </div>
+          <div class="app-compare-body">
+            <pre class="app-compare-text">{{ job.rawDescription || '（无原文）' }}</pre>
+          </div>
         </div>
-        <pre class="app-pre">{{ JSON.stringify(job.analysis || {}, null, 2) }}</pre>
-      </section>
 
-      <section class="app-panel">
-        <h2 class="app-panel-title">JD 原文</h2>
-        <pre class="app-pre">{{ job.rawDescription }}</pre>
-        <p v-if="job.sourceUrl" class="app-meta mt-2">
-          链接：
-          <a :href="job.sourceUrl" target="_blank" rel="noopener" class="text-[color:var(--ink-accent)]">
-            {{ job.sourceUrl }}
-          </a>
-        </p>
+        <div class="app-compare-pane">
+          <div class="app-compare-head">
+            <div class="app-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                class="app-tab"
+                :class="{ 'is-active': compareTab === 'analyze' }"
+                :aria-selected="compareTab === 'analyze'"
+                @click="compareTab = 'analyze'"
+              >
+                分析
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="app-tab"
+                :class="{ 'is-active': compareTab === 'match' }"
+                :aria-selected="compareTab === 'match'"
+                @click="compareTab = 'match'"
+              >
+                匹配
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="app-tab"
+                :class="{ 'is-active': compareTab === 'greet' }"
+                :aria-selected="compareTab === 'greet'"
+                @click="compareTab = 'greet'"
+              >
+                打招呼
+              </button>
+            </div>
+          </div>
+
+          <div v-show="compareTab === 'analyze'" class="app-compare-body" role="tabpanel">
+            <template v-if="hasAnalysis">
+              <div v-if="mustHave.length || niceToHave.length || skills.length" class="app-compare-block">
+                <h3 class="app-compare-sub">技能</h3>
+                <div v-if="mustHave.length" class="app-chip-row">
+                  <span v-for="s in mustHave" :key="`m-${s}`" class="app-badge">必会 {{ s }}</span>
+                </div>
+                <div v-if="niceToHave.length" class="app-chip-row">
+                  <span v-for="s in niceToHave" :key="`n-${s}`" class="app-badge app-badge-soft">
+                    加分 {{ s }}
+                  </span>
+                </div>
+                <div v-if="skills.length" class="app-chip-row">
+                  <span v-for="s in skills" :key="`s-${s}`" class="app-badge">{{ s }}</span>
+                </div>
+              </div>
+              <div v-if="responsibilities.length" class="app-compare-block">
+                <h3 class="app-compare-sub">职责提炼</h3>
+                <ul class="app-compare-list">
+                  <li v-for="(item, i) in responsibilities" :key="`r-${i}`">{{ item }}</li>
+                </ul>
+              </div>
+              <div v-if="requirements.length" class="app-compare-block">
+                <h3 class="app-compare-sub">要求提炼</h3>
+                <ul class="app-compare-list">
+                  <li v-for="(item, i) in requirements" :key="`q-${i}`">{{ item }}</li>
+                </ul>
+              </div>
+              <div v-if="highlights.length" class="app-compare-block">
+                <h3 class="app-compare-sub">亮点</h3>
+                <ul class="app-compare-list">
+                  <li v-for="(item, i) in highlights" :key="`h-${i}`">{{ item }}</li>
+                </ul>
+              </div>
+              <div v-if="redFlags.length" class="app-compare-block">
+                <h3 class="app-compare-sub">风险点</h3>
+                <ul class="app-compare-list">
+                  <li v-for="(item, i) in redFlags" :key="`f-${i}`">{{ item }}</li>
+                </ul>
+              </div>
+              <p v-if="metaLine" class="app-meta" style="margin-top: 0.65rem">{{ metaLine }}</p>
+            </template>
+            <p v-else class="app-compare-empty">点上方「分析」，提炼结果会出现在右侧，方便对照左侧 JD。</p>
+          </div>
+
+          <div v-show="compareTab === 'match'" class="app-compare-body" role="tabpanel">
+            <template v-if="matchResult">
+              <p class="app-compare-lead">
+                总分 <strong>{{ matchResult.overallScore ?? '-' }}</strong>
+                · 建议 {{ matchResult.recommendation || '-' }}
+              </p>
+              <p v-if="matchResult.reason" class="app-meta" style="white-space: pre-wrap">
+                {{ matchResult.reason }}
+              </p>
+            </template>
+            <p v-else class="app-compare-empty">选好简历后点「匹配」，结果显示在这里对照 JD。</p>
+          </div>
+
+          <div v-show="compareTab === 'greet'" class="app-compare-body" role="tabpanel">
+            <template v-if="job.greetingText">
+              <p class="app-compare-lead">{{ job.greetingText }}</p>
+              <button class="app-btn app-btn-ghost" type="button" @click="copyGreet">复制</button>
+            </template>
+            <p v-else class="app-compare-empty">点「打招呼」生成话术，左侧仍是 JD 原文。</p>
+          </div>
+        </div>
       </section>
     </template>
   </div>
@@ -113,7 +210,10 @@ const resumeId = ref('')
 const error = ref('')
 const okMsg = ref('')
 const busy = ref('')
-const matchResult = ref<{ overallScore?: number; recommendation?: string; reason?: string } | null>(null)
+const compareTab = ref<'analyze' | 'match' | 'greet'>('analyze')
+const matchResult = ref<{ overallScore?: number; recommendation?: string; reason?: string } | null>(
+  null,
+)
 
 const statusLabel = (s?: string) =>
   ({
@@ -130,10 +230,43 @@ const sourceLabel = (s?: string) =>
     PLATFORM: '平台同步',
   } as Record<string, string>)[s || ''] || s || '手动粘贴'
 
+const analysis = computed(() => (job.value?.analysis || {}) as Record<string, any>)
+
+const asStringList = (v: unknown) => (Array.isArray(v) ? v.map(String) : [])
+
+const mustHave = computed(() => asStringList(analysis.value.mustHaveSkills))
+const niceToHave = computed(() => asStringList(analysis.value.niceToHaveSkills))
 const skills = computed(() => {
-  const a = job.value?.analysis || {}
-  const list = (a.skills || a.mustHaveSkills || job.value?.keywords || []) as unknown
-  return Array.isArray(list) ? list.map(String) : []
+  const fromAnalysis = asStringList(analysis.value.skills)
+  if (fromAnalysis.length) return fromAnalysis
+  return asStringList(job.value?.keywords)
+})
+const responsibilities = computed(() => asStringList(analysis.value.responsibilities))
+const requirements = computed(() => asStringList(analysis.value.requirements))
+const highlights = computed(() => asStringList(analysis.value.highlights))
+const redFlags = computed(() => asStringList(analysis.value.redFlags))
+
+const hasAnalysis = computed(
+  () =>
+    mustHave.value.length +
+      niceToHave.value.length +
+      skills.value.length +
+      responsibilities.value.length +
+      requirements.value.length +
+      highlights.value.length +
+      redFlags.value.length >
+      0 ||
+    analysis.value.education ||
+    analysis.value.salaryRange ||
+    analysis.value.minExperienceYears != null,
+)
+
+const metaLine = computed(() => {
+  const parts: string[] = []
+  if (analysis.value.minExperienceYears != null) parts.push(`经验 ${analysis.value.minExperienceYears} 年`)
+  if (analysis.value.education) parts.push(`学历 ${analysis.value.education}`)
+  if (analysis.value.salaryRange) parts.push(`薪资 ${analysis.value.salaryRange}`)
+  return parts.join(' · ')
 })
 
 const load = async () => {
@@ -143,6 +276,8 @@ const load = async () => {
 onMounted(async () => {
   try {
     await load()
+    if (hasAnalysis.value) compareTab.value = 'analyze'
+    else if (job.value?.greetingText) compareTab.value = 'greet'
     const data = await apiFetch<{ items?: ResumeItem[] }>('/api/v1/resumes')
     resumes.value = data?.items || []
     const def = resumes.value[0]
@@ -157,7 +292,11 @@ const doAnalyze = async () => {
   error.value = ''
   okMsg.value = ''
   try {
-    job.value = await apiFetch<JobDetail>(`/api/v1/jobs/${route.params.id}/analyze`, { method: 'POST', body: {} })
+    job.value = await apiFetch<JobDetail>(`/api/v1/jobs/${route.params.id}/analyze`, {
+      method: 'POST',
+      body: {},
+    })
+    compareTab.value = 'analyze'
     okMsg.value = '分析完成'
   } catch (e: any) {
     error.value = e.message || '分析失败'
@@ -172,7 +311,10 @@ const doMatch = async () => {
   error.value = ''
   okMsg.value = ''
   try {
-    matchResult.value = await apiFetch(`/api/v1/jobs/${route.params.id}/match?resumeId=${resumeId.value}`)
+    matchResult.value = await apiFetch(
+      `/api/v1/jobs/${route.params.id}/match?resumeId=${resumeId.value}`,
+    )
+    compareTab.value = 'match'
     okMsg.value = '匹配完成'
     await load()
   } catch (e: any) {
@@ -193,6 +335,7 @@ const doGreet = async () => {
     })
     if (job.value) job.value.greetingText = data?.greetingText || job.value.greetingText
     await load()
+    compareTab.value = 'greet'
     okMsg.value = '话术已生成'
   } catch (e: any) {
     error.value = e.message || '生成失败'
