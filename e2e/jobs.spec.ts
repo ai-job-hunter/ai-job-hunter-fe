@@ -50,15 +50,14 @@ test.describe('岗位：粘贴 JD → 分析/匹配', () => {
 
     await expect(page.getByRole('link', { name: jobTitle })).toBeVisible({ timeout: 30_000 })
 
-    await page.getByLabel('搜索岗位').fill(jobTitle)
-    await page.getByRole('button', { name: '搜索' }).click()
-    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible()
+    const searchBox = page.getByRole('searchbox', { name: '搜索岗位' })
+    await searchBox.fill(jobTitle)
+    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible({ timeout: 10_000 })
 
-    await page.getByLabel('搜索岗位').fill(`no-match-${suffix}`)
-    await page.getByRole('button', { name: '搜索' }).click()
-    await expect(page.getByText('没有匹配的岗位')).toBeVisible()
+    await searchBox.fill(`no-match-${suffix}`)
+    await expect(page.getByText('没有匹配的岗位')).toBeVisible({ timeout: 10_000 })
     await page.getByRole('button', { name: '清空' }).click()
-    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible()
+    await expect(page.getByRole('link', { name: jobTitle })).toBeVisible({ timeout: 10_000 })
 
     await page.getByRole('link', { name: jobTitle }).click()
     await expect(page.getByRole('heading', { name: jobTitle })).toBeVisible()

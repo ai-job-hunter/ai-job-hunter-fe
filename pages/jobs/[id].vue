@@ -109,6 +109,23 @@
                 打招呼
               </button>
             </div>
+            <button
+              v-if="compareTab === 'greet' && job.greetingText"
+              type="button"
+              class="app-icon-btn app-icon-btn-sm"
+              :class="{ 'is-ok': copyOk }"
+              :aria-label="copyOk ? '已复制' : '复制话术'"
+              :title="copyOk ? '已复制' : '复制'"
+              @click="copyGreet"
+            >
+              <svg v-if="copyOk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
           </div>
 
           <div v-show="compareTab === 'analyze'" class="app-compare-body" role="tabpanel">
@@ -171,8 +188,7 @@
 
           <div v-show="compareTab === 'greet'" class="app-compare-body" role="tabpanel">
             <template v-if="job.greetingText">
-              <p class="app-compare-lead">{{ job.greetingText }}</p>
-              <button class="app-btn app-btn-ghost" type="button" @click="copyGreet">复制</button>
+              <p class="app-compare-lead" style="margin-bottom: 0">{{ job.greetingText }}</p>
             </template>
             <p v-else class="app-compare-empty">点「打招呼」生成话术，左侧仍是 JD 原文。</p>
           </div>
@@ -210,6 +226,8 @@ const resumeId = ref('')
 const error = ref('')
 const okMsg = ref('')
 const busy = ref('')
+const copyOk = ref(false)
+let copyOkTimer: ReturnType<typeof setTimeout> | null = null
 const compareTab = ref<'analyze' | 'match' | 'greet'>('analyze')
 const matchResult = ref<{ overallScore?: number; recommendation?: string; reason?: string } | null>(
   null,
@@ -367,9 +385,15 @@ const copyGreet = async () => {
   if (!job.value?.greetingText) return
   try {
     await navigator.clipboard.writeText(job.value.greetingText)
-    okMsg.value = '已复制到剪贴板'
+    copyOk.value = true
+    okMsg.value = '已复制'
+    if (copyOkTimer) clearTimeout(copyOkTimer)
+    copyOkTimer = setTimeout(() => {
+      copyOk.value = false
+    }, 1600)
   } catch {
-    okMsg.value = '复制失败，请手动选择文本'
+    copyOk.value = false
+    okMsg.value = '复制失败，请手动选择'
   }
 }
 </script>

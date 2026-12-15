@@ -78,8 +78,17 @@
               <template v-if="s.confidence != null"> · 置信 {{ s.confidence }}</template>
             </p>
             <div class="suggest-actions">
-              <button class="app-btn app-btn-ghost" type="button" @click="copySuggestion(s.content)">
-                复制
+              <button
+                type="button"
+                class="app-icon-btn app-icon-btn-sm"
+                aria-label="复制推荐回复"
+                title="复制"
+                @click="copySuggestion(s.content)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
               </button>
               <button class="app-btn" type="button" :disabled="busy" @click="sendSuggestion(s.content)">
                 采用并发送
@@ -274,7 +283,8 @@ const copySuggestion = async (content?: string) => {
 .suggest-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.45rem;
   margin-top: 0.5rem;
 }
 </style>

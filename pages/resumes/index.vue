@@ -5,11 +5,24 @@
       <p class="app-page-desc">上传 PDF / TXT / Word，管理默认简历与解析结果</p>
     </header>
 
-    <section class="app-panel">
-      <h2 class="app-panel-title">上传新简历</h2>
-      <div v-if="error" class="app-alert app-alert-error mb-4" role="alert">{{ error }}</div>
-
+    <section class="app-panel app-panel-tight">
+      <div v-if="error" class="app-alert app-alert-error" role="alert" style="margin-bottom: 0.5rem">
+        {{ error }}
+      </div>
       <form class="app-form-stack" @submit.prevent="upload">
+        <div class="app-panel-bar">
+          <h2 class="app-panel-title">上传新简历</h2>
+          <div class="app-toolbar-actions">
+            <label class="app-check">
+              <input v-model="form.isDefault" type="checkbox" />
+              设为默认
+            </label>
+            <button class="app-btn" type="submit" :disabled="loading || !file">
+              {{ loading ? '上传中…' : '开始上传' }}
+            </button>
+          </div>
+        </div>
+
         <label
           class="app-drop"
           :class="{ 'is-drag': dragging }"
@@ -45,21 +58,10 @@
             </select>
           </div>
         </div>
-
-        <label class="app-check">
-          <input v-model="form.isDefault" type="checkbox" />
-          设为默认简历
-        </label>
-
-        <div>
-          <button class="app-btn" type="submit" :disabled="loading || !file">
-            {{ loading ? '上传中…' : '开始上传' }}
-          </button>
-        </div>
       </form>
     </section>
 
-    <section class="app-panel">
+    <section class="app-panel app-panel-tight">
       <h2 class="app-panel-title">已上传</h2>
       <p v-if="items.length === 0" class="app-page-desc" style="margin: 0">
         还没有简历，上传一份开始吧。
@@ -73,7 +75,20 @@
               <span v-if="item.isDefault" class="app-badge">默认</span>
             </p>
           </div>
-          <button type="button" class="app-link-danger" @click="remove(item.id)">删除</button>
+          <button
+            type="button"
+            class="app-icon-btn app-icon-btn-sm app-icon-btn-danger"
+            aria-label="删除简历"
+            title="删除"
+            @click="remove(item.id)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
         </li>
       </ul>
     </section>

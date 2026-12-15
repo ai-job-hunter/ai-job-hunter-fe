@@ -398,6 +398,40 @@
     transform: translateY(-1px);
   }
 
+  /* 内容区轻操作（复制等）：小方钮 + 图标，少用文字按钮 */
+  .app-icon-btn-sm {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 0.35rem;
+    flex: 0 0 auto;
+    padding: 0;
+  }
+
+  .app-icon-btn-sm svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+  }
+
+  .app-icon-btn-sm.is-ok {
+    border-color: color-mix(in srgb, var(--ink-accent) 55%, transparent);
+    color: var(--ink-accent);
+    background: rgba(90, 138, 130, 0.12);
+  }
+
+  .app-icon-btn-danger {
+    color: var(--ink-danger);
+    border-color: color-mix(in srgb, var(--ink-danger) 22%, transparent);
+    background: color-mix(in srgb, var(--ink-danger) 6%, #fff);
+  }
+
+  .app-icon-btn-danger:hover {
+    color: var(--ink-danger);
+    border-color: color-mix(in srgb, var(--ink-danger) 45%, transparent);
+    background: color-mix(in srgb, var(--ink-danger) 12%, #fff);
+    transform: none;
+  }
+
   .app-link-danger {
     border: none;
     background: none;
@@ -727,6 +761,91 @@
 
   .app-chip-row + .app-chip-row {
     margin-top: 0.3rem;
+  }
+
+  /* 一体搜索框：placeholder + 右侧图标，输入防抖自动搜 */
+  .app-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .app-search-input {
+    width: 100%;
+    margin: 0;
+    padding: 0.45rem 2.35rem 0.45rem 0.7rem;
+    border: 1px solid rgba(36, 58, 66, 0.14);
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink-dai);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+
+  .app-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .app-search-input::placeholder {
+    color: var(--ink-mist);
+  }
+
+  .app-search-input:focus {
+    border-color: color-mix(in srgb, var(--ink-accent) 55%, transparent);
+    box-shadow: 0 0 0 3px rgba(90, 138, 130, 0.12);
+  }
+
+  .app-search-icon,
+  .app-search-clear {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    color: var(--ink-mist);
+    pointer-events: none;
+  }
+
+  .app-search-icon {
+    right: 0.4rem;
+  }
+
+  .app-search-icon svg,
+  .app-search-clear svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+  }
+
+  .app-search-clear {
+    right: 1.85rem;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    border-radius: 0.3rem;
+  }
+
+  .app-search-clear:hover {
+    color: var(--ink-dai);
+    background: rgba(36, 58, 66, 0.06);
+  }
+
+  .app-search.is-busy .app-search-icon {
+    opacity: 0.45;
+  }
+
+  .app-search:has(.app-search-clear) .app-search-input {
+    padding-right: 3.5rem;
   }
 
   /* 可点建议词：安静描边，勿复用状态 pill */

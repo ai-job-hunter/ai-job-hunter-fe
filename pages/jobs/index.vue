@@ -11,26 +11,38 @@
     <div v-if="error && !createOpen" class="app-alert app-alert-error" role="alert">{{ error }}</div>
 
     <section class="app-panel app-panel-tight">
-      <form class="app-form-stack" @submit.prevent="search">
-        <div class="app-field">
-          <label class="app-label" for="job-keyword">搜索岗位</label>
+      <div class="app-form-stack">
+        <div class="app-search" :class="{ 'is-busy': searching }">
           <input
             id="job-keyword"
             v-model="keyword"
-            class="app-input"
-            placeholder="标题 / 公司 / 城市 / JD / 技能"
+            class="app-search-input"
+            type="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            aria-label="搜索岗位"
+            placeholder="搜索岗位：标题 / 公司 / 城市 / 技能"
+            @input="onKeywordInput"
+            @keydown.enter.prevent="flushSearch"
           />
-          <button class="app-btn" type="submit" :disabled="searching">
-            {{ searching ? '搜索中…' : '搜索' }}
-          </button>
           <button
             v-if="keyword.trim()"
             type="button"
-            class="app-link-danger"
+            class="app-search-clear"
+            aria-label="清空"
+            title="清空"
             @click="clearSearch"
           >
-            清空
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
+          <span class="app-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
         </div>
         <div v-if="suggestions.length" class="app-suggest">
           <span class="app-suggest-label">建议</span>
@@ -63,7 +75,7 @@
             </button>
           </div>
         </div>
-      </form>
+      </div>
 
       <p v-if="items.length === 0" class="app-page-desc" style="margin: 0.65rem 0 0">
         {{
@@ -85,7 +97,20 @@
               <span v-if="item.matchScore != null" class="app-badge">匹配 {{ item.matchScore }}</span>
             </p>
           </div>
-          <button type="button" class="app-link-danger" @click="remove(item.id)">删除</button>
+          <button
+            type="button"
+            class="app-icon-btn app-icon-btn-sm app-icon-btn-danger"
+            aria-label="删除岗位"
+            title="删除"
+            @click="remove(item.id)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
         </li>
       </ul>
     </section>
@@ -270,6 +295,8 @@ const loadSuggestions = async () => {
   suggestions.value = data?.items || []
 }
 
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
 const search = async () => {
   searching.value = true
   error.value = ''
@@ -282,12 +309,34 @@ const search = async () => {
   }
 }
 
+const scheduleSearch = () => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    searchTimer = null
+    void search()
+  }, 350)
+}
+
+const flushSearch = () => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = null
+  void search()
+}
+
+const onKeywordInput = () => {
+  scheduleSearch()
+}
+
 const clearSearch = async () => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = null
   keyword.value = ''
   await search()
 }
 
 const applySuggestion = async (chip: string) => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = null
   keyword.value = chip
   await search()
 }
