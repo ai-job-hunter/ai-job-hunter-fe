@@ -32,18 +32,36 @@
             清空
           </button>
         </div>
-        <div v-if="suggestions.length" class="app-chip-row">
-          <span class="app-meta" style="width: 100%; margin: 0">建议搜索</span>
-          <button
-            v-for="chip in suggestions"
-            :key="chip"
-            type="button"
-            class="app-badge"
-            style="cursor: pointer; border: none; font: inherit"
-            @click="applySuggestion(chip)"
-          >
-            {{ chip }}
-          </button>
+        <div v-if="suggestions.length" class="app-suggest">
+          <span class="app-suggest-label">建议</span>
+          <div class="app-suggest-chips">
+            <button
+              v-for="chip in visibleSuggestions"
+              :key="chip"
+              type="button"
+              class="app-chip"
+              :class="{ 'is-active': keyword.trim() === chip }"
+              @click="applySuggestion(chip)"
+            >
+              {{ chip }}
+            </button>
+            <button
+              v-if="suggestions.length > suggestLimit && !suggestExpanded"
+              type="button"
+              class="app-chip app-chip-more"
+              @click="suggestExpanded = true"
+            >
+              +{{ suggestions.length - suggestLimit }}
+            </button>
+            <button
+              v-else-if="suggestExpanded && suggestions.length > suggestLimit"
+              type="button"
+              class="app-chip app-chip-more"
+              @click="suggestExpanded = false"
+            >
+              收起
+            </button>
+          </div>
         </div>
       </form>
 
@@ -187,6 +205,11 @@ const searching = ref(false)
 const error = ref('')
 const createOpen = ref(false)
 const titleInput = ref<HTMLInputElement | null>(null)
+const suggestLimit = 8
+const suggestExpanded = ref(false)
+const visibleSuggestions = computed(() =>
+  suggestExpanded.value ? suggestions.value : suggestions.value.slice(0, suggestLimit),
+)
 const form = reactive({
   title: '',
   companyName: '',

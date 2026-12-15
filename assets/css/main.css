@@ -729,6 +729,68 @@
     margin-top: 0.3rem;
   }
 
+  /* 可点建议词：安静描边，勿复用状态 pill */
+  .app-suggest {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem 0.55rem;
+    min-width: 0;
+  }
+
+  .app-suggest-label {
+    flex: 0 0 auto;
+    margin: 0.22rem 0 0;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink-mist);
+    white-space: nowrap;
+  }
+
+  .app-suggest-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .app-chip {
+    appearance: none;
+    margin: 0;
+    padding: 0.18rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--ink-dai) 14%, transparent);
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--ink-paper) 88%, transparent);
+    color: var(--ink-dai);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+  }
+
+  .app-chip:hover,
+  .app-chip:focus-visible {
+    border-color: color-mix(in srgb, var(--ink-accent) 55%, transparent);
+    background: rgba(90, 138, 130, 0.1);
+    color: var(--ink-far);
+    outline: none;
+  }
+
+  .app-chip.is-active {
+    border-color: color-mix(in srgb, var(--ink-accent) 70%, transparent);
+    background: rgba(90, 138, 130, 0.16);
+    color: var(--ink-far);
+  }
+
+  .app-chip-more {
+    border-style: dashed;
+    color: var(--ink-mist);
+    font-weight: 500;
+  }
+
   .app-badge-soft {
     opacity: 0.85;
   }
