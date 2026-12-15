@@ -1,20 +1,22 @@
 <template>
   <div>
-    <h1 class="app-page-title">策略设置</h1>
-    <p class="app-page-desc">
-      打招呼模板与黑名单（本地记录）。设为默认的模板会在「生成打招呼」时优先使用；黑名单公司/关键词会拦截新建岗位。
-    </p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">策略设置</h1>
+      <p class="app-page-desc">
+        打招呼模板与黑名单；默认模板用于生成打招呼，黑名单拦截新建岗位。
+      </p>
+    </header>
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
     <div v-if="okMsg" class="app-alert app-alert-ok" role="status">{{ okMsg }}</div>
 
     <section class="app-panel">
       <h2 class="app-panel-title">打招呼模板</h2>
       <form class="app-form-stack" @submit.prevent="createTemplate">
-        <div>
+        <div class="app-field">
           <label class="app-label" for="tpl-name">名称</label>
           <input id="tpl-name" v-model="tplForm.name" class="app-input" required placeholder="如 友好版" />
         </div>
-        <div>
+        <div class="app-field-stack">
           <label class="app-label" for="tpl-content">内容</label>
           <textarea
             id="tpl-content"
@@ -47,8 +49,8 @@
     <section class="app-panel">
       <h2 class="app-panel-title">黑名单</h2>
       <form class="app-form-stack" @submit.prevent="addBlacklist">
-        <div class="app-field-grid">
-          <div>
+        <div class="app-field-pair">
+          <div class="app-field">
             <label class="app-label" for="bl-type">类型</label>
             <select id="bl-type" v-model="blForm.type" class="app-select">
               <option value="COMPANY">公司</option>
@@ -57,14 +59,14 @@
               <option value="HR">HR</option>
             </select>
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="bl-value">屏蔽词</label>
             <input id="bl-value" v-model="blForm.value" class="app-input" required placeholder="如 XX科技" />
           </div>
         </div>
-        <div>
-          <label class="app-label" for="bl-reason">原因（可选）</label>
-          <input id="bl-reason" v-model="blForm.reason" class="app-input" placeholder="加班多 / 不感兴趣" />
+        <div class="app-field">
+          <label class="app-label" for="bl-reason">原因</label>
+          <input id="bl-reason" v-model="blForm.reason" class="app-input" placeholder="可选，如加班多" />
         </div>
         <button class="app-btn" type="submit" :disabled="busy">加入黑名单</button>
       </form>

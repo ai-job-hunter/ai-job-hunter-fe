@@ -33,10 +33,11 @@ test.describe('简历：上传 + AI 分析', () => {
 
     await page.getByRole('link', { name: `E2E简历${suffix}` }).click()
     await expect(page.getByRole('heading', { name: `E2E简历${suffix}` })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'AI 分析简历' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '原文' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '分析', exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'AI 分析简历' }).click()
+    await page.getByRole('button', { name: '分析', exact: true }).click()
     await expect(page.getByText('分析完成')).toBeVisible({ timeout: 90_000 })
-    await expect(page.getByRole('heading', { name: '分析结果' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: '分析' })).toHaveAttribute('aria-selected', 'true')
   })
 })

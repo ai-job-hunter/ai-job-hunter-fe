@@ -1,7 +1,9 @@
 <template>
   <div>
-    <h1 class="app-page-title">仪表盘</h1>
-    <p class="app-page-desc">简历 → JD → 沟通 → 投递 → 看数据</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">仪表盘</h1>
+      <p class="app-page-desc">简历 → JD → 沟通 → 投递 → 看数据</p>
+    </header>
 
     <section v-if="today" class="app-panel">
       <h2 class="app-panel-title">今日</h2>

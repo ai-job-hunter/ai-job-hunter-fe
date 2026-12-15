@@ -1,17 +1,22 @@
 <template>
   <div>
-    <NuxtLink to="/jobs" class="app-back">← 返回岗位列表</NuxtLink>
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
-    <div v-else-if="!job" class="app-page-desc">加载中…</div>
+    <div v-else-if="!job" class="app-page-head">
+      <NuxtLink to="/jobs" class="app-back">← 返回</NuxtLink>
+      <p class="app-page-desc">加载中…</p>
+    </div>
     <template v-else>
-      <h1 class="app-page-title">{{ job.title }}</h1>
-      <p class="app-page-desc">
-        {{ job.companyName || '未知公司' }}
-        <template v-if="job.city"> · {{ job.city }}</template>
-        <template v-if="job.salaryText"> · {{ job.salaryText }}</template>
-        · {{ statusLabel(job.status) }}
-        · {{ sourceLabel(job.source) }}
-      </p>
+      <header class="app-page-head">
+        <NuxtLink to="/jobs" class="app-back">← 返回</NuxtLink>
+        <h1 class="app-page-title">{{ job.title }}</h1>
+        <p class="app-page-desc">
+          {{ job.companyName || '未知公司' }}
+          <template v-if="job.city"> · {{ job.city }}</template>
+          <template v-if="job.salaryText"> · {{ job.salaryText }}</template>
+          · {{ statusLabel(job.status) }}
+          · {{ sourceLabel(job.source) }}
+        </p>
+      </header>
 
       <section class="app-panel">
         <h2 class="app-panel-title">操作</h2>
@@ -19,10 +24,10 @@
           <button class="app-btn" type="button" :disabled="busy" @click="doAnalyze">
             {{ busy === 'analyze' ? '分析中…' : 'AI 分析 JD' }}
           </button>
-          <div class="flex flex-wrap gap-2 items-end">
-            <div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <div class="app-field" style="min-width: 16rem; flex: 1 1 16rem">
               <label class="app-label" for="resume-pick">匹配简历</label>
-              <select id="resume-pick" v-model="resumeId" class="app-select" style="min-width: 12rem">
+              <select id="resume-pick" v-model="resumeId" class="app-select">
                 <option value="">选择简历</option>
                 <option v-for="r in resumes" :key="r.id" :value="r.id">{{ r.name }}</option>
               </select>

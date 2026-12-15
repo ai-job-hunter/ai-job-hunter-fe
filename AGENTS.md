@@ -7,7 +7,7 @@
 工作区 **没有** 独立 `*-docs` 仓；宪法三件套与 feature 规格集中在后端仓：
 
 1. `../ai-job-hunter-be/specs/mission.md`
-2. `../ai-job-hunter-be/specs/tech-stack.md`
+2. `../ai-job-hunter-be/specs/tech-stack.md`（FE UI 红线见 §2.1；类名在本仓 `assets/css/main.css`）
 3. `../ai-job-hunter-be/specs/roadmap.md`
 4. 流程：`../ai-job-hunter-be/specs/method.md`（全局默认见 `~/.cursor/rules/sdd-development.mdc`）
 

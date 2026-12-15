@@ -1,35 +1,37 @@
 <template>
   <div>
-    <h1 class="app-page-title">沟通</h1>
-    <p class="app-page-desc">手动记录与 HR 的对话，用 AI 生成推荐回复（不自动连招聘网站）</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">沟通</h1>
+      <p class="app-page-desc">手动记录与 HR 的对话，用 AI 生成推荐回复（不自动连招聘网站）</p>
+    </header>
 
     <section class="app-panel">
       <h2 class="app-panel-title">新建对话</h2>
       <div v-if="error" class="app-alert app-alert-error mb-4" role="alert">{{ error }}</div>
       <form class="app-form-stack" @submit.prevent="create">
-        <div class="app-field-grid">
-          <div>
+        <div class="app-field-pair">
+          <div class="app-field">
             <label class="app-label" for="conv-job">关联岗位</label>
-            <select id="conv-job" v-model="form.jobId" class="app-select" style="min-width: 12rem">
+            <select id="conv-job" v-model="form.jobId" class="app-select">
               <option value="">不关联</option>
               <option v-for="j in jobs" :key="j.id" :value="j.id">
                 {{ j.title }} · {{ j.companyName || '未知公司' }}
               </option>
             </select>
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="conv-hr">HR 称呼</label>
             <input id="conv-hr" v-model="form.hrName" class="app-input" placeholder="如 李HR" />
           </div>
         </div>
-        <div>
-          <label class="app-label" for="conv-first">HR 首条消息（可选）</label>
+        <div class="app-field-stack">
+          <label class="app-label" for="conv-first">HR 首条</label>
           <textarea
             id="conv-first"
             v-model="form.firstHrMessage"
             class="app-input"
             rows="3"
-            placeholder="从聊天窗口复制 HR 发来的话…"
+            placeholder="可选，从聊天窗口复制 HR 发来的话…"
             style="resize: vertical; min-height: 4rem; font-family: inherit"
           />
         </div>

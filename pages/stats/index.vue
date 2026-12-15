@@ -1,7 +1,9 @@
 <template>
   <div>
-    <h1 class="app-page-title">数据统计</h1>
-    <p class="app-page-desc">从岗位、沟通、投递实时汇总（不连招聘网站）</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">数据统计</h1>
+      <p class="app-page-desc">从岗位、沟通、投递实时汇总（不连招聘网站）</p>
+    </header>
 
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
 

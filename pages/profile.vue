@@ -1,26 +1,28 @@
 <template>
   <div class="max-w-xl">
-    <h1 class="app-page-title">我的资料</h1>
-    <p class="app-page-desc">完善手机号与求职偏好，也可在此修改登录密码</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">我的资料</h1>
+      <p class="app-page-desc">完善手机号与求职偏好，也可在此修改登录密码</p>
+    </header>
 
     <div v-if="error" class="app-alert app-alert-error mb-4" role="alert">{{ error }}</div>
     <div v-if="ok" class="app-alert app-alert-ok mb-4">已保存</div>
     <div v-if="pwdOk" class="app-alert app-alert-ok mb-4">密码已更新，请用新密码重新登录</div>
 
     <form class="app-panel app-form-stack" @submit.prevent="save">
-      <div>
+      <div class="app-field">
         <label class="app-label">用户名</label>
         <input class="app-input" :value="form.username" disabled />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label">邮箱</label>
         <input class="app-input" :value="form.email" disabled />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="phone">手机</label>
         <input id="phone" v-model="form.phone" class="app-input" placeholder="可选" />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="keywords">求职关键词</label>
         <input
           id="keywords"
@@ -29,7 +31,7 @@
           placeholder="用逗号分隔，如 Java, 后端"
         />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="cities">意向城市</label>
         <input
           id="cities"
@@ -47,7 +49,7 @@
 
     <form class="app-panel app-form-stack pwd-panel" @submit.prevent="changePassword">
       <h2 class="pwd-title">修改密码</h2>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="current-password">当前密码</label>
         <input
           id="current-password"
@@ -58,7 +60,7 @@
           required
         />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="new-password">新密码</label>
         <input
           id="new-password"
@@ -71,7 +73,7 @@
           placeholder="至少 8 位"
         />
       </div>
-      <div>
+      <div class="app-field">
         <label class="app-label" for="confirm-password">确认新密码</label>
         <input
           id="confirm-password"

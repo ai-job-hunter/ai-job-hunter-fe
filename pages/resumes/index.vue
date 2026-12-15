@@ -1,7 +1,9 @@
 <template>
   <div>
-    <h1 class="app-page-title">我的简历</h1>
-    <p class="app-page-desc">上传 PDF / TXT / Word，管理默认简历与解析结果</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">我的简历</h1>
+      <p class="app-page-desc">上传 PDF / TXT / Word，管理默认简历与解析结果</p>
+    </header>
 
     <section class="app-panel">
       <h2 class="app-panel-title">上传新简历</h2>
@@ -22,8 +24,8 @@
           <span v-if="file" class="app-drop-file">{{ file.name }}</span>
         </label>
 
-        <div class="app-field-grid">
-          <div>
+        <div class="app-field-pair">
+          <div class="app-field">
             <label class="app-label" for="resume-name">简历名称</label>
             <input
               id="resume-name"
@@ -33,7 +35,7 @@
               placeholder="例如：技术简历 V1"
             />
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="resume-type">类型</label>
             <select id="resume-type" v-model="form.type" class="app-select">
               <option value="GENERAL">通用</option>

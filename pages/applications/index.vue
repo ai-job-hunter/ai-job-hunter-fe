@@ -1,7 +1,9 @@
 <template>
   <div>
-    <h1 class="app-page-title">投递看板</h1>
-    <p class="app-page-desc">记录已投递的岗位，推进状态，并写下时间线备注</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">投递看板</h1>
+      <p class="app-page-desc">记录已投递的岗位，推进状态，并写下时间线备注</p>
+    </header>
 
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
     <div v-else-if="!columns" class="app-page-desc">加载中…</div>
@@ -33,29 +35,33 @@
             </div>
             <p v-else-if="item.applyNote" class="app-meta">备注：{{ item.applyNote }}</p>
 
-            <label class="app-label" :for="`st-${item.id}`">推进状态</label>
-            <select
-              :id="`st-${item.id}`"
-              class="app-select"
-              :value="item.status"
-              :disabled="busyId === item.id"
-              @change="onStatus(item.id, ($event.target as HTMLSelectElement).value)"
-            >
-              <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
-              </option>
-            </select>
+            <div class="app-field">
+              <label class="app-label" :for="`st-${item.id}`">推进状态</label>
+              <select
+                :id="`st-${item.id}`"
+                class="app-select"
+                :value="item.status"
+                :disabled="busyId === item.id"
+                @change="onStatus(item.id, ($event.target as HTMLSelectElement).value)"
+              >
+                <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </div>
 
-            <label class="app-label" :for="`note-${item.id}`">添加备注</label>
-            <textarea
-              :id="`note-${item.id}`"
-              v-model="draftNotes[item.id]"
-              class="app-input note-box"
-              rows="2"
-              maxlength="2000"
-              placeholder="例如：一面约周五下午"
-              :disabled="busyId === item.id"
-            />
+            <div class="app-field-stack">
+              <label class="app-label" :for="`note-${item.id}`">添加备注</label>
+              <textarea
+                :id="`note-${item.id}`"
+                v-model="draftNotes[item.id]"
+                class="app-input note-box"
+                rows="2"
+                maxlength="2000"
+                placeholder="例如：一面约周五下午"
+                :disabled="busyId === item.id"
+              />
+            </div>
             <button
               type="button"
               class="app-btn app-btn-ghost note-btn"

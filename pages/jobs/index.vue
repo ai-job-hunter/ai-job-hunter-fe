@@ -1,35 +1,37 @@
 <template>
   <div>
-    <h1 class="app-page-title">我的岗位</h1>
-    <p class="app-page-desc">粘贴 JD 原文入库，用 AI 分析、匹配与生成打招呼话术（不爬取招聘网站）</p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">我的岗位</h1>
+      <p class="app-page-desc">粘贴 JD 原文入库，用 AI 分析、匹配与生成打招呼话术（不爬取招聘网站）</p>
+    </header>
 
     <section class="app-panel">
       <h2 class="app-panel-title">粘贴 JD</h2>
       <div v-if="error" class="app-alert app-alert-error mb-4" role="alert">{{ error }}</div>
       <form class="app-form-stack" @submit.prevent="create">
-        <div class="app-field-grid">
-          <div>
+        <div class="app-field-pair">
+          <div class="app-field">
             <label class="app-label" for="job-title">岗位名称</label>
             <input id="job-title" v-model="form.title" class="app-input" placeholder="可选，默认同 JD 首行" />
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="job-company">公司</label>
             <input id="job-company" v-model="form.companyName" class="app-input" placeholder="可选" />
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="job-city">城市</label>
             <input id="job-city" v-model="form.city" class="app-input" placeholder="可选" />
           </div>
-          <div>
+          <div class="app-field">
             <label class="app-label" for="job-salary">薪资</label>
             <input id="job-salary" v-model="form.salaryText" class="app-input" placeholder="如 25k-40k" />
           </div>
         </div>
-        <div>
+        <div class="app-field">
           <label class="app-label" for="job-url">岗位链接</label>
           <input id="job-url" v-model="form.sourceUrl" class="app-input" placeholder="可选，仅存档不抓取" />
         </div>
-        <div>
+        <div class="app-field-stack">
           <label class="app-label" for="job-jd">JD 原文</label>
           <textarea
             id="job-jd"
@@ -56,29 +58,25 @@
     <section class="app-panel">
       <h2 class="app-panel-title">已保存</h2>
       <form class="app-form-stack" style="margin-bottom: 1rem" @submit.prevent="search">
-        <div>
+        <div class="app-field">
           <label class="app-label" for="job-keyword">搜索岗位</label>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
-            <input
-              id="job-keyword"
-              v-model="keyword"
-              class="app-input"
-              style="flex: 1; min-width: 12rem"
-              placeholder="标题 / 公司 / 城市 / JD / 技能"
-            />
-            <button class="app-btn" type="submit" :disabled="searching">
-              {{ searching ? '搜索中…' : '搜索' }}
-            </button>
-            <button
-              v-if="keyword.trim()"
-              type="button"
-              class="app-link-danger"
-              style="align-self: center"
-              @click="clearSearch"
-            >
-              清空
-            </button>
-          </div>
+          <input
+            id="job-keyword"
+            v-model="keyword"
+            class="app-input"
+            placeholder="标题 / 公司 / 城市 / JD / 技能"
+          />
+          <button class="app-btn" type="submit" :disabled="searching">
+            {{ searching ? '搜索中…' : '搜索' }}
+          </button>
+          <button
+            v-if="keyword.trim()"
+            type="button"
+            class="app-link-danger"
+            @click="clearSearch"
+          >
+            清空
+          </button>
         </div>
         <div v-if="suggestions.length" style="display: flex; flex-wrap: wrap; gap: 0.5rem">
           <span class="app-meta" style="width: 100%; margin: 0">建议搜索（来自你的资料与岗位）</span>

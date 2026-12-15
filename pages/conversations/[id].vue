@@ -1,18 +1,23 @@
 <template>
   <div>
-    <NuxtLink to="/conversations" class="app-back">← 返回沟通列表</NuxtLink>
     <div v-if="error" class="app-alert app-alert-error" role="alert">{{ error }}</div>
-    <div v-else-if="!detail" class="app-page-desc">加载中…</div>
+    <div v-else-if="!detail" class="app-page-head">
+      <NuxtLink to="/conversations" class="app-back">← 返回</NuxtLink>
+      <p class="app-page-desc">加载中…</p>
+    </div>
     <template v-else>
-      <h1 class="app-page-title">{{ detail.hrName || 'HR' }}</h1>
-      <p class="app-page-desc">
-        <template v-if="detail.job">
-          {{ detail.job.title }} · {{ detail.job.companyName || '' }}
-          <template v-if="detail.job.city"> · {{ detail.job.city }}</template>
-        </template>
-        <template v-else>未关联岗位</template>
-        · {{ statusLabel(detail.status) }}
-      </p>
+      <header class="app-page-head">
+        <NuxtLink to="/conversations" class="app-back">← 返回</NuxtLink>
+        <h1 class="app-page-title">{{ detail.hrName || 'HR' }}</h1>
+        <p class="app-page-desc">
+          <template v-if="detail.job">
+            {{ detail.job.title }} · {{ detail.job.companyName || '' }}
+            <template v-if="detail.job.city"> · {{ detail.job.city }}</template>
+          </template>
+          <template v-else>未关联岗位</template>
+          · {{ statusLabel(detail.status) }}
+        </p>
+      </header>
 
       <section class="app-panel">
         <h2 class="app-panel-title">消息</h2>
@@ -34,14 +39,14 @@
       <section class="app-panel">
         <h2 class="app-panel-title">录入消息</h2>
         <form class="app-form-stack" @submit.prevent="sendManual">
-          <div>
+          <div class="app-field">
             <label class="app-label" for="msg-dir">方向</label>
             <select id="msg-dir" v-model="msgForm.direction" class="app-select">
               <option value="INBOUND">HR 来信</option>
               <option value="OUTBOUND">我发出</option>
             </select>
           </div>
-          <div>
+          <div class="app-field-stack">
             <label class="app-label" for="msg-content">内容</label>
             <textarea
               id="msg-content"

@@ -1,9 +1,11 @@
 <template>
   <div>
-    <h1 class="app-page-title">平台连接</h1>
-    <p class="app-page-desc">
-      选择 BOSS / 猎聘工作区后，粘贴 JD、聊天与话术，确认后再写入本系统。不会代登招聘站，也不保存密码或 Cookie。
-    </p>
+    <header class="app-page-head">
+      <h1 class="app-page-title">平台连接</h1>
+      <p class="app-page-desc">
+        BOSS / 猎聘本机半自动：粘贴 JD、聊天与话术；不代登、不存 Cookie。
+      </p>
+    </header>
 
     <div class="app-alert app-alert-ok risk" role="note">
       <strong>说明：</strong>
@@ -15,16 +17,16 @@
 
     <section class="app-panel block">
       <h2 class="sec-title">连接</h2>
-      <div class="row inline conn-bar">
+      <div class="app-field conn-bar">
         <label class="app-label" for="platform-select">平台</label>
-        <select id="platform-select" v-model="newPlatform" class="app-select grow">
+        <select id="platform-select" v-model="newPlatform" class="app-select">
           <option v-for="p in platformOptions" :key="p.value" :value="p.value">
             {{ p.label }}
           </option>
         </select>
         <button
           type="button"
-          class="app-btn shrink"
+          class="app-btn"
           :disabled="busy === 'conn'"
           @click="createConnection"
         >
@@ -42,19 +44,19 @@
 
     <section class="app-panel block">
       <h2 class="sec-title">任务</h2>
-      <div class="pair">
-        <div class="row inline">
+      <div class="app-field-pair task-pair">
+        <div class="app-field">
           <label class="app-label" for="conn-select">连接</label>
-          <select id="conn-select" v-model="selectedConn" class="app-select grow" :disabled="!connections.length">
+          <select id="conn-select" v-model="selectedConn" class="app-select" :disabled="!connections.length">
             <option value="">请选择</option>
             <option v-for="c in connections" :key="c.id" :value="c.id">
               {{ platformLabel(c.platform) }} · {{ statusConnLabel(c.status) }}
             </option>
           </select>
         </div>
-        <div class="row inline">
+        <div class="app-field">
           <label class="app-label" for="action-select">动作</label>
-          <select id="action-select" v-model="action" class="app-select grow">
+          <select id="action-select" v-model="action" class="app-select">
             <option value="SYNC_JOBS">导入岗位（粘贴 JD）</option>
             <option value="DRAFT_GREET">复制打招呼话术</option>
             <option value="FILL_REPLY">复制回复话术</option>
@@ -66,17 +68,17 @@
         </div>
       </div>
       <template v-if="action === 'SYNC_JOBS'">
-        <div class="pair">
-          <div class="row inline">
+        <div class="app-field-pair task-pair">
+          <div class="app-field">
             <label class="app-label" for="job-title">岗位名</label>
-            <input id="job-title" v-model="jobTitle" class="app-input grow" placeholder="可选，如 Java 后端" />
+            <input id="job-title" v-model="jobTitle" class="app-input" placeholder="可选，如 Java 后端" />
           </div>
-          <div class="row inline">
+          <div class="app-field">
             <label class="app-label" for="job-company">公司</label>
-            <input id="job-company" v-model="jobCompany" class="app-input grow" placeholder="可选" />
+            <input id="job-company" v-model="jobCompany" class="app-input" placeholder="可选" />
           </div>
         </div>
-        <div class="row stack">
+        <div class="app-field-stack task-stack">
           <label class="app-label" for="job-jd">JD 原文</label>
           <textarea
             id="job-jd"
@@ -89,7 +91,7 @@
         </div>
       </template>
       <template v-else-if="action === 'DRAFT_GREET' || action === 'FILL_REPLY'">
-        <div class="row stack">
+        <div class="app-field-stack task-stack">
           <label class="app-label" for="draft-text">话术内容</label>
           <textarea
             id="draft-text"
@@ -102,19 +104,19 @@
         </div>
       </template>
       <template v-else-if="action === 'MARK_APPLIED'">
-        <div class="pair">
-          <div class="row inline">
+        <div class="app-field-pair task-pair">
+          <div class="app-field">
             <label class="app-label" for="apply-job">岗位</label>
-            <select id="apply-job" v-model="applyJobId" class="app-select grow" required>
+            <select id="apply-job" v-model="applyJobId" class="app-select" required>
               <option value="">请选择</option>
               <option v-for="j in jobs" :key="j.id" :value="j.id">
                 {{ j.title || '未命名' }}{{ j.companyName ? ` · ${j.companyName}` : '' }}
               </option>
             </select>
           </div>
-          <div class="row inline">
+          <div class="app-field">
             <label class="app-label" for="apply-resume">简历</label>
-            <select id="apply-resume" v-model="applyResumeId" class="app-select grow" required>
+            <select id="apply-resume" v-model="applyResumeId" class="app-select" required>
               <option value="">请选择</option>
               <option v-for="r in resumes" :key="r.id" :value="r.id">
                 {{ r.name || r.fileName || r.id }}
@@ -122,19 +124,19 @@
             </select>
           </div>
         </div>
-        <div class="row inline">
+        <div class="app-field">
           <label class="app-label" for="apply-note">备注</label>
-          <input id="apply-note" v-model="applyNote" class="app-input grow" placeholder="可选，如：已在 App 投递" />
+          <input id="apply-note" v-model="applyNote" class="app-input" placeholder="可选，如：已在 App 投递" />
         </div>
         <p v-if="!jobs.length || !resumes.length" class="app-meta">
           需要先有岗位和简历，才能标记投递。
         </p>
       </template>
       <template v-else-if="action === 'UPDATE_APP_STATUS'">
-        <div class="pair">
-          <div class="row inline">
+        <div class="app-field-pair task-pair">
+          <div class="app-field">
             <label class="app-label" for="status-app">投递</label>
-            <select id="status-app" v-model="statusAppId" class="app-select grow" required>
+            <select id="status-app" v-model="statusAppId" class="app-select" required>
               <option value="">请选择</option>
               <option v-for="a in applications" :key="a.id" :value="a.id">
                 {{ a.job?.title || '未知岗位' }}{{ a.job?.companyName ? ` · ${a.job.companyName}` : '' }}
@@ -142,9 +144,9 @@
               </option>
             </select>
           </div>
-          <div class="row inline">
+          <div class="app-field">
             <label class="app-label" for="status-target">状态</label>
-            <select id="status-target" v-model="targetStatus" class="app-select grow" required>
+            <select id="status-target" v-model="targetStatus" class="app-select" required>
               <option value="">请选择</option>
               <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                 {{ opt.label }}
@@ -152,26 +154,26 @@
             </select>
           </div>
         </div>
-        <div class="row inline">
+        <div class="app-field">
           <label class="app-label" for="status-note">备注</label>
           <input
             id="status-note"
             v-model="statusNote"
-            class="app-input grow"
+            class="app-input"
             placeholder="可选，如：HR 约了周五一面"
           />
         </div>
         <p v-if="!applications.length" class="app-meta">请先标记已投递，再推进状态。</p>
       </template>
       <template v-else-if="action === 'IMPORT_CHAT'">
-        <div class="pair">
-          <div class="row inline">
+        <div class="app-field-pair task-pair">
+          <div class="app-field">
             <label class="app-label" for="chat-hr">HR</label>
-            <input id="chat-hr" v-model="chatHrName" class="app-input grow" placeholder="可选称呼" />
+            <input id="chat-hr" v-model="chatHrName" class="app-input" placeholder="可选称呼" />
           </div>
-          <div class="row inline">
+          <div class="app-field">
             <label class="app-label" for="chat-job">岗位</label>
-            <select id="chat-job" v-model="chatJobId" class="app-select grow">
+            <select id="chat-job" v-model="chatJobId" class="app-select">
               <option value="">不关联</option>
               <option v-for="j in jobs" :key="j.id" :value="j.id">
                 {{ j.title || '未命名' }}{{ j.companyName ? ` · ${j.companyName}` : '' }}
@@ -179,7 +181,7 @@
             </select>
           </div>
         </div>
-        <div class="row stack">
+        <div class="app-field-stack task-stack">
           <label class="app-label" for="chat-text">聊天原文</label>
           <textarea
             id="chat-text"
@@ -192,9 +194,9 @@
         </div>
       </template>
       <template v-else-if="action === 'SUGGEST_REPLY'">
-        <div class="row inline">
+        <div class="app-field">
           <label class="app-label" for="suggest-conv">会话</label>
-          <select id="suggest-conv" v-model="suggestConvId" class="app-select grow" required>
+          <select id="suggest-conv" v-model="suggestConvId" class="app-select" required>
             <option value="">请选择</option>
             <option v-for="c in conversations" :key="c.id" :value="c.id">
               {{ c.hrName || 'HR' }}{{ c.job?.title ? ` · ${c.job.title}` : '' }}
@@ -503,54 +505,14 @@ const confirmTask = async (id: string) => {
   font-weight: 600;
   color: var(--ink-dai);
 }
-.row {
-  margin: 0;
-}
-.row.inline {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.row.inline .app-label {
-  margin: 0;
-  flex: 0 0 2.75rem;
-  text-align: right;
-  white-space: nowrap;
-}
-.row.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.45rem;
-}
-.row.stack .app-label {
-  margin: 0;
-}
-.grow {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto;
-  margin: 0;
-}
-.shrink {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
 .conn-bar {
   margin-bottom: 0.35rem;
 }
-.pair {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.45rem;
+.task-pair {
   margin-bottom: 0.45rem;
 }
-@media (min-width: 720px) {
-  .pair {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem 0.75rem;
-  }
+.task-stack {
+  margin-top: 0.45rem;
 }
 .actions {
   margin-top: 0.55rem;
