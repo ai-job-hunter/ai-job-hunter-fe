@@ -2,7 +2,7 @@
 # AI Job Hunter - Docker Compose（生产，与 be 仓库同目录部署时二选一 / 保持一致）
 # 部署位置：/opt/project/ai-job-hunter/docker-compose.yml
 #
-# 方案 A：Traefik → ai-job-hunter-fe:80 → Nginx 反代 /api → ai-job-hunter-be:8080
+# 方案 A：Traefik → ai-job-hunter-fe:3300 → Nginx 反代 /api → ai-job-hunter-be:8380
 # FE CD 拉起服务名必须是 ai-job-hunter-fe（见 .github/workflows/cd.yml）
 # =============================================================================
 
@@ -17,9 +17,9 @@ services:
     env_file:
       - .env
     expose:
-      - "80"
+      - "3300"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3300/health"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -34,7 +34,7 @@ services:
       - "traefik.http.routers.ai-job-hunter-fe.tls=true"
       - "traefik.http.routers.ai-job-hunter-fe.tls.certresolver=letsencrypt"
       - "traefik.http.routers.ai-job-hunter-fe.service=ai-job-hunter-fe"
-      - "traefik.http.services.ai-job-hunter-fe.loadbalancer.server.port=80"
+      - "traefik.http.services.ai-job-hunter-fe.loadbalancer.server.port=3300"
       - "traefik.http.routers.ai-job-hunter-fe-http.rule=Host(`${DOMAIN}`)"
       - "traefik.http.routers.ai-job-hunter-fe-http.entrypoints=web"
       - "traefik.http.routers.ai-job-hunter-fe-http.middlewares=ai-job-hunter-fe-https-redirect"
@@ -52,7 +52,7 @@ services:
       - .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SERVER_PORT: 8080
+      SERVER_PORT: 8380
       # JVM 参数统一在 Dockerfile ENV JAVA_OPTS；这里只限容器内存（mem_limit）
       PGSQL_HOST:     ${PGSQL_HOST}
       PGSQL_PORT:     ${PGSQL_PORT:-5432}
@@ -65,10 +65,10 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       REDIS_DB:       ${REDIS_DB:-0}
     expose:
-      - "8080"
+      - "8380"
     # Alpine JRE 只有 BusyBox wget，没有 curl；用 curl 会一直 starting/unhealthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/actuator/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8380/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 4
