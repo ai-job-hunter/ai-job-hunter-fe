@@ -50,7 +50,7 @@ export default defineNuxtConfig({
     server: {
       proxy: {
         '/api': {
-          target: process.env.NUXT_DEV_PROXY_TARGET || 'http://127.0.0.1:8080',
+          target: process.env.NUXT_DEV_PROXY_TARGET || 'http://127.0.0.1:8380',
           changeOrigin: true,
         },
       },
@@ -60,5 +60,9 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
 
   compatibilityDate: '2025-11-26',
+
+  devServer: {
+    port: 3300,
+  },
 })
 

@@ -52,6 +52,7 @@ services:
       - .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
       # JVM 参数统一在 Dockerfile ENV JAVA_OPTS；这里只限容器内存（mem_limit）
       PGSQL_HOST:     ${PGSQL_HOST}
       PGSQL_PORT:     ${PGSQL_PORT:-5432}
