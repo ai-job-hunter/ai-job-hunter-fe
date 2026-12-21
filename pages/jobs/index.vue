@@ -2,7 +2,7 @@
   <div>
     <header class="app-page-head">
       <h1 class="app-page-title">我的岗位</h1>
-      <p class="app-page-desc">粘贴 JD 入库；列表为主，新建走弹窗</p>
+      <p class="app-page-desc">可去公开网站搜，或用官方公开接口自动查；也可粘贴 JD</p>
       <div class="app-toolbar-actions" style="margin-left: auto">
         <button class="app-btn" type="button" @click="openCreate">粘贴 JD</button>
       </div>
@@ -115,6 +115,91 @@
       </ul>
     </section>
 
+    <section class="app-panel app-panel-tight">
+      <h2 class="app-panel-title">去公开网站搜</h2>
+      <p class="app-page-desc" style="margin: 0 0 0.55rem">这些站打开就能看岗位，不用先登录。搜到后把 JD 贴回本页。</p>
+      <div class="app-suggest-chips">
+        <a
+          v-for="site in publicSites"
+          :key="site.name"
+          class="app-chip"
+          :href="siteHref(site)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ site.name }}
+        </a>
+      </div>
+    </section>
+
+    <section class="app-panel app-panel-tight">
+      <div class="app-panel-bar">
+        <h2 class="app-panel-title">自动查公开岗位</h2>
+        <div class="app-toolbar-actions">
+          <button class="app-btn" type="button" :disabled="publicSearching" @click="runPublicSearch">
+            {{ publicSearching ? '查询中…' : '开始查询' }}
+          </button>
+        </div>
+      </div>
+      <p class="app-page-desc" style="margin: 0 0 0.55rem">
+        只查官方公开接口，不登录招聘账号。Greenhouse / Lever / Ashby 需要公司看板名；Remotive 可直接按关键词查远程岗。
+      </p>
+      <div class="app-form-stack">
+        <div class="app-field-pair">
+          <div class="app-field">
+            <label class="app-label" for="public-source">来源</label>
+            <select id="public-source" v-model="publicSource" class="app-select">
+              <option value="REMOTIVE">Remotive 远程岗</option>
+              <option value="GREENHOUSE">Greenhouse 看板</option>
+              <option value="LEVER">Lever 看板</option>
+              <option value="ASHBY">Ashby 看板</option>
+            </select>
+          </div>
+          <div v-if="publicSource !== 'REMOTIVE'" class="app-field">
+            <label class="app-label" for="public-board">公司看板</label>
+            <input
+              id="public-board"
+              v-model="publicBoard"
+              class="app-input"
+              placeholder="如 gitlab，或官方看板链接"
+            />
+          </div>
+          <div class="app-field">
+            <label class="app-label" for="public-keyword">关键词</label>
+            <input
+              id="public-keyword"
+              v-model="publicKeyword"
+              class="app-input"
+              placeholder="可选，如 Java"
+              @keydown.enter.prevent="runPublicSearch"
+            />
+          </div>
+        </div>
+      </div>
+      <p v-if="publicError" class="app-alert app-alert-error" role="alert" style="margin-top: 0.65rem">
+        {{ publicError }}
+      </p>
+      <p v-else-if="!publicSearching && publicSearched && publicHits.length === 0" class="app-page-desc" style="margin: 0.65rem 0 0">
+        没有匹配的公开岗位，换个关键词或看板试试。
+      </p>
+      <ul v-else-if="publicHits.length" class="app-list" style="margin-top: 0.65rem">
+        <li v-for="hit in publicHits" :key="`${hit.source}-${hit.externalId || hit.title}`" class="app-list-item">
+          <div>
+            <a v-if="hit.sourceUrl" :href="hit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ hit.title }}</a>
+            <strong v-else>{{ hit.title }}</strong>
+            <p class="app-meta">
+              {{ hit.companyName || '未知公司' }}
+              <template v-if="hit.city"> · {{ hit.city }}</template>
+              <template v-if="hit.salaryText"> · {{ hit.salaryText }}</template>
+            </p>
+          </div>
+          <button class="app-btn app-btn-ghost" type="button" :disabled="importingId === hitKey(hit)" @click="importHit(hit)">
+            {{ importingId === hitKey(hit) ? '入库中…' : '入库' }}
+          </button>
+        </li>
+      </ul>
+    </section>
+
     <Teleport to="body">
       <div
         v-if="createOpen"
@@ -221,6 +306,24 @@ type JobItem = {
   matchScore?: number | null
 }
 
+type PublicHit = {
+  source: string
+  board?: string
+  externalId?: string
+  title: string
+  companyName?: string
+  city?: string
+  salaryText?: string
+  sourceUrl?: string
+  rawDescription?: string
+}
+
+type PublicSite = {
+  name: string
+  href: string
+  queryKey?: string
+}
+
 const { apiFetch } = useApi()
 const items = ref<JobItem[]>([])
 const suggestions = ref<string[]>([])
@@ -230,6 +333,24 @@ const searching = ref(false)
 const error = ref('')
 const createOpen = ref(false)
 const titleInput = ref<HTMLInputElement | null>(null)
+const publicSource = ref('REMOTIVE')
+const publicBoard = ref('')
+const publicKeyword = ref('')
+const publicHits = ref<PublicHit[]>([])
+const publicSearching = ref(false)
+const publicSearched = ref(false)
+const publicError = ref('')
+const importingId = ref('')
+const publicSites: PublicSite[] = [
+  { name: 'BOSS直聘', href: 'https://www.zhipin.com/web/geek/job', queryKey: 'query' },
+  { name: '猎聘', href: 'https://www.liepin.com/zhaopin/', queryKey: 'key' },
+  { name: '智联招聘', href: 'https://sou.zhaopin.com/', queryKey: 'kw' },
+  { name: '前程无忧', href: 'https://we.51job.com/pc/search', queryKey: 'keyword' },
+  { name: '国聘', href: 'https://www.iguopin.com/job' },
+  { name: '大学生就业平台', href: 'https://www.ncss.cn/' },
+  { name: '腾讯招聘', href: 'https://careers.tencent.com/search.html', queryKey: 'keyword' },
+  { name: '阿里巴巴招聘', href: 'https://talent.alibaba.com/off-campus/position-list' },
+]
 const suggestLimit = 8
 const suggestExpanded = ref(false)
 const visibleSuggestions = computed(() =>
@@ -257,7 +378,7 @@ const statusLabel = (s?: string) =>
 const sourceLabel = (s?: string) =>
   ({
     MANUAL: '手动粘贴',
-    IMPORT: '平台导入',
+    IMPORT: '导入',
     PLATFORM: '平台同步',
   } as Record<string, string>)[s || ''] || s || '手动粘贴'
 
@@ -364,6 +485,61 @@ const create = async () => {
     error.value = e.message || '创建失败'
   } finally {
     loading.value = false
+  }
+}
+
+const siteHref = (site: PublicSite) => {
+  const q = (publicKeyword.value || keyword.value).trim()
+  if (!q || !site.queryKey) return site.href
+  const join = site.href.includes('?') ? '&' : '?'
+  return `${site.href}${join}${site.queryKey}=${encodeURIComponent(q)}`
+}
+
+const hitKey = (hit: PublicHit) => `${hit.source}-${hit.externalId || hit.title}`
+
+const runPublicSearch = async () => {
+  publicSearching.value = true
+  publicError.value = ''
+  publicSearched.value = true
+  try {
+    const params = new URLSearchParams()
+    params.set('source', publicSource.value)
+    if (publicSource.value !== 'REMOTIVE' && publicBoard.value.trim()) {
+      params.set('board', publicBoard.value.trim())
+    }
+    const kw = publicKeyword.value.trim()
+    if (kw) params.set('keyword', kw)
+    const data = await apiFetch<{ items?: PublicHit[] }>(`/api/v1/jobs/public-search?${params.toString()}`)
+    publicHits.value = data?.items || []
+  } catch (e: any) {
+    publicHits.value = []
+    publicError.value = e.message || '公开查询失败'
+  } finally {
+    publicSearching.value = false
+  }
+}
+
+const importHit = async (hit: PublicHit) => {
+  importingId.value = hitKey(hit)
+  publicError.value = ''
+  error.value = ''
+  try {
+    await apiFetch('/api/v1/jobs/public-import', {
+      method: 'POST',
+      body: {
+        title: hit.title,
+        companyName: hit.companyName,
+        city: hit.city,
+        salaryText: hit.salaryText,
+        sourceUrl: hit.sourceUrl,
+        rawDescription: hit.rawDescription || hit.title,
+      },
+    })
+    await Promise.all([load(), loadSuggestions()])
+  } catch (e: any) {
+    publicError.value = e.message || '入库失败'
+  } finally {
+    importingId.value = ''
   }
 }
 

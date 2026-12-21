@@ -32,6 +32,8 @@ test.describe('岗位：粘贴 JD → 分析/匹配', () => {
 
     await page.goto('/jobs')
     await expect(page.getByRole('heading', { name: '我的岗位' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '去公开网站搜' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '自动查公开岗位' })).toBeVisible()
 
     await page.getByRole('button', { name: '粘贴 JD' }).click()
     await expect(page.getByRole('dialog', { name: '粘贴 JD' })).toBeVisible()
