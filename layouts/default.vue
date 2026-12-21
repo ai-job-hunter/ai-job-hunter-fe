@@ -20,7 +20,7 @@
         <div class="app-user">
           <NuxtLink
             v-if="!loggedIn"
-            to="/login"
+            :to="isHome ? { path: '/', query: { auth: 'login' } } : '/login'"
             class="app-icon-btn"
             aria-label="登录"
             title="登录"

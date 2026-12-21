@@ -17,6 +17,15 @@ test.describe('认证：注册 → 自动登录 / 手动登录', () => {
     await expect(page).toHaveURL(/\/$/)
   })
 
+  test('首页点开始使用在右侧出登录，不跳登录页', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: '开始使用' }).click()
+    await expect(page).toHaveURL(/\/\?auth=login/)
+    await expect(page.getByRole('heading', { name: 'AI Job Hunter' })).toBeVisible()
+    await expect(page.getByLabel('用户名或邮箱')).toBeVisible()
+    await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
+  })
+
   test('注册成功后自动登录进入官网首页（不应停在登录页）', async ({ page }) => {
     await page.goto('/register')
     await expect(page.getByLabel('用户名')).toBeVisible()
