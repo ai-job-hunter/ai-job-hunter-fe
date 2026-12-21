@@ -41,7 +41,20 @@
             <span v-if="t.isDefault" class="app-badge">默认</span>
             <p class="app-meta" style="white-space: pre-wrap">{{ t.content }}</p>
           </div>
-          <button type="button" class="app-link-danger" @click="removeTemplate(t.id)">删除</button>
+          <button
+            type="button"
+            class="app-icon-btn app-icon-btn-sm app-icon-btn-danger"
+            aria-label="删除模板"
+            title="删除"
+            @click="removeTemplate(t.id)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
         </li>
       </ul>
     </section>
@@ -77,7 +90,20 @@
             <strong style="margin-left: 0.35rem">{{ b.value }}</strong>
             <p v-if="b.reason" class="app-meta">{{ b.reason }}</p>
           </div>
-          <button type="button" class="app-link-danger" @click="removeBlacklist(b.id)">删除</button>
+          <button
+            type="button"
+            class="app-icon-btn app-icon-btn-sm app-icon-btn-danger"
+            aria-label="删除黑名单"
+            title="删除"
+            @click="removeBlacklist(b.id)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
         </li>
       </ul>
       <p v-else class="app-page-desc" style="margin-top: 1rem">还没有黑名单项。</p>
