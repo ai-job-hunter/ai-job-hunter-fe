@@ -29,8 +29,8 @@ ENV TZ=Asia/Shanghai
 COPY --from=builder /app/.output/public /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 3300
+EXPOSE 80
 
 # Traefik 通过 HTTP 代理，无需 TLS
-# 健康检查放在 docker-compose.yml（与 cogniforge-web 一致），端口与 Nginx listen 一致
+# 健康检查放在 docker-compose.yml（与 cogniforge-web 一致），勿写 3000
 CMD ["nginx", "-g", "daemon off;"]
